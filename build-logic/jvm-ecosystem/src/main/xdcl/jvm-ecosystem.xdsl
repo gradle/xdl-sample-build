@@ -1,0 +1,67 @@
+// The JVM ecosystem project types. Shared records and traits live in :common
+// (org.gradle.experimental.common).
+package org.gradle.experimental.jvm
+
+import org.gradle.experimental.common
+import xdcl.gradle.bootstrap
+
+// ── multi-target ──────────────────────────────────────────────────────────────
+
+/// One entry per Java version a component is built for; per-target dependencies
+/// and testing are both wired by the reactions.
+record JvmTarget {
+  dependencies: LibraryDependencies?
+  testing: Testing?
+}
+
+// ── traits ────────────────────────────────────────────────────────────────────
+
+/// Marker every JVM component carries.
+trait JvmComponent {}
+
+/// A component built for multiple Java versions, keyed by version.
+trait HasJavaTargets {
+  targets: [Int: JvmTarget]
+}
+
+// ── templates ─────────────────────────────────────────────────────────────────
+
+/// A library implemented using a single version of Java.
+template JavaLibrary with JvmComponent & HasJavaTarget & HasLibraryDependencies
+    & HasGroupAndVersion
+    & HasTesting & DefaultsContributor {
+  javaLibrary {}
+}
+
+/// An application implemented using a single version of Java.
+template JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
+    & HasGroupAndVersion
+    & HasApplicationDependencies & HasTesting & DefaultsContributor {
+  javaApplication {}
+}
+
+/// A library that runs on the JVM, implemented using one or more versions of Java.
+template JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
+    & HasGroupAndVersion
+    & DefaultsContributor {
+  jvmLibrary {}
+}
+
+/// An application that runs on the JVM, implemented using one or more versions of Java.
+template JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
+    & HasGroupAndVersion
+    & HasApplicationDependencies & DefaultsContributor {
+  jvmApplication {}
+}
+
+// ── checkstyle as an opt-in feature on any JVM component ─────────────────────
+
+/// Checkstyle checks for the component's sourcesets. Paths are resolved against
+/// the settings directory.
+extension Checkstyle for JvmComponent {
+  checkstyle {
+    checkstyleVersion: String?
+    configDirectory: String?
+    configFile: String?
+  }
+}

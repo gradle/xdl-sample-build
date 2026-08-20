@@ -1,0 +1,18 @@
+// PluginDefaults descriptor — filename = plugin id. Registration + reactions only.
+plugin {
+  displayName "KMP Ecosystem Experimental XDCL Plugin"
+  description "Experimental xdcl project types for Kotlin and Kotlin Multiplatform components"
+  reactions [
+    :org.gradle.experimental.kmp.KotlinJvmLibraryReaction
+    :org.gradle.experimental.kmp.KotlinJvmApplicationReaction
+    :org.gradle.experimental.kmp.KotlinLibraryReaction
+    :org.gradle.experimental.kmp.KotlinApplicationReaction
+    :org.gradle.experimental.kmp.HasKotlinLanguageVersionReaction
+    :org.gradle.experimental.common.HasJavaTargetReaction
+    :org.gradle.experimental.common.HasJvmApplicationReaction
+    :org.gradle.experimental.common.HasLibraryDependenciesReaction
+    :org.gradle.experimental.common.HasApplicationDependenciesReaction
+    :org.gradle.experimental.common.HasTestingReaction
+    :org.gradle.experimental.common.HasGroupAndVersionReaction
+  ]
+}

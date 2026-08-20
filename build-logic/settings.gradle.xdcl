@@ -1,0 +1,4 @@
+settings {
+  rootProject { name "build-logic" }
+  include ["common", "jvm-ecosystem", "kmp-ecosystem"]
+}

@@ -1,0 +1,18 @@
+// PluginDefaults descriptor — filename = plugin id. Registration + reactions only.
+plugin {
+  displayName "JVM Ecosystem Experimental XDCL Plugin"
+  description "Experimental xdcl project types for JVM components"
+  reactions [
+    :org.gradle.experimental.jvm.JavaLibraryReaction
+    :org.gradle.experimental.jvm.JavaApplicationReaction
+    :org.gradle.experimental.jvm.JvmLibraryReaction
+    :org.gradle.experimental.jvm.JvmApplicationReaction
+    :org.gradle.experimental.common.HasJavaTargetReaction
+    :org.gradle.experimental.common.HasJvmApplicationReaction
+    :org.gradle.experimental.common.HasLibraryDependenciesReaction
+    :org.gradle.experimental.common.HasApplicationDependenciesReaction
+    :org.gradle.experimental.common.HasTestingReaction
+    :org.gradle.experimental.common.HasGroupAndVersionReaction
+    :org.gradle.experimental.jvm.CheckstyleReaction
+  ]
+}

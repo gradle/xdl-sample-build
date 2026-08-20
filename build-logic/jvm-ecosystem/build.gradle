@@ -1,0 +1,41 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'xdcl-gradle-plugin'
+    id 'groovy' // for Spock testing
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Two roles: schema composition for codegen (org.gradle.experimental.common
+    // types) AND the compiled facade classes the reactions compile against.
+    api project(':common')
+}
+
+testing {
+    suites {
+        integTest(JvmTestSuite) {
+            useSpock()
+            dependencies {
+                implementation gradleTestKit()
+                implementation testFixtures(project(':common'))
+            }
+            targets.all {
+                testTask.configure {
+                    // The scaffolded test builds are .gradle.xdcl scripts, so they must run
+                    // the same xdcl-enabled distribution that is running this build.
+                    systemProperty 'xdcl.gradle.home', gradle.gradleHomeDir.absolutePath
+                    // The plugin under test resolves as a real included build (the whole
+                    // multi-project build-logic build).
+                    systemProperty 'xdcl.plugin.build.dir', rootDir.absolutePath
+                }
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn(testing.suites.integTest)
+}

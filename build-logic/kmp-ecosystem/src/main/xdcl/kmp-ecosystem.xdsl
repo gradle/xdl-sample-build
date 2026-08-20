@@ -1,0 +1,115 @@
+// The Kotlin/KMP ecosystem project types. Shared records and traits live in
+// :common (org.gradle.experimental.common).
+package org.gradle.experimental.kmp
+
+import org.gradle.experimental.common
+import xdcl.gradle.bootstrap
+
+// ── traits ────────────────────────────────────────────────────────────────────
+
+/// Kotlin language/api version applied to every KMP source set ("1.9", "2.0", ...).
+trait HasKotlinLanguageVersion {
+  languageVersion: String?
+}
+
+// ── KMP jvm testing ───────────────────────────────────────────────────────────
+
+/// A custom suite of JVM tests; sourceRoot defaults to src/jvm<SuiteName>.
+record KmpTestSuite {
+  sourceRoot: String?
+  dependencies: BasicDependencies?
+}
+
+/// Testing for a KMP jvm target: dependencies land on jvmTest; the two custom
+/// suites become their own compilations + test tasks wired into jvmTest.
+record KmpJvmTesting {
+  dependencies: BasicDependencies?
+  unitTest: KmpTestSuite?
+  functionalTest: KmpTestSuite?
+}
+
+// ── KMP library targets ───────────────────────────────────────────────────────
+
+/// The KMP library jvm target.
+record KmpLibraryJvmTarget {
+  jdkVersion: Int?
+  dependencies: LibraryDependencies?
+  testing: KmpJvmTesting?
+}
+
+/// The KMP library Node.js target.
+record KmpLibraryNodeJsTarget {
+  dependencies: LibraryDependencies?
+}
+
+/// The KMP library macOS arm64 native target.
+record KmpLibraryNativeTarget {
+  dependencies: LibraryDependencies?
+}
+
+/// The fixed target slots of a KMP library — presence activates the target.
+record KmpLibraryTargets {
+  jvm: KmpLibraryJvmTarget?
+  nodeJs: KmpLibraryNodeJsTarget?
+  macOsArm64: KmpLibraryNativeTarget?
+}
+
+// ── KMP application targets ───────────────────────────────────────────────────
+
+/// The KMP application jvm target.
+record KmpApplicationJvmTarget {
+  jdkVersion: Int?
+  mainClass: String?
+  dependencies: BasicDependencies?
+  testing: KmpJvmTesting?
+}
+
+/// The KMP application Node.js target.
+record KmpApplicationNodeJsTarget {
+  dependencies: BasicDependencies?
+}
+
+/// The KMP application macOS arm64 native target.
+record KmpApplicationNativeTarget {
+  entryPoint: String
+  dependencies: BasicDependencies?
+}
+
+/// The fixed target slots of a KMP application — presence activates the target.
+record KmpApplicationTargets {
+  jvm: KmpApplicationJvmTarget?
+  nodeJs: KmpApplicationNodeJsTarget?
+  macOsArm64: KmpApplicationNativeTarget?
+}
+
+// ── templates ─────────────────────────────────────────────────────────────────
+
+/// A library implemented using Kotlin, targeting a single JVM version.
+template KotlinJvmLibrary with HasJavaTarget & HasLibraryDependencies
+    & HasTesting & HasGroupAndVersion & DefaultsContributor {
+  kotlinJvmLibrary {}
+}
+
+/// An application implemented using Kotlin, targeting a single JVM version.
+template KotlinJvmApplication with HasJavaTarget & HasJvmApplication
+    & HasApplicationDependencies & HasTesting & HasGroupAndVersion & DefaultsContributor {
+  kotlinJvmApplication {}
+}
+
+/// A Kotlin Multiplatform library.
+template KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion
+    & DefaultsContributor {
+  kotlinLibrary {
+    dependencies: LibraryDependencies?
+    targets: KmpLibraryTargets
+  }
+}
+
+/// A Kotlin Multiplatform application.
+template KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion
+    & DefaultsContributor {
+  kotlinApplication {
+    dependencies: BasicDependencies?
+    targets: KmpApplicationTargets
+  }
+}
