@@ -24,6 +24,24 @@ abstract class AbstractEcosystemTest extends Specification {
     }
 
     /**
+     * Repository notations (xdcl syntax) for dependencyResolutionManagement.
+     * Override per ecosystem (e.g. android adds Google's maven as a URL string —
+     * the settings schema has no :google symbol).
+     */
+    protected List<String> repositoryNotations() {
+        [':mavenCentral']
+    }
+
+    /**
+     * Repository notations for pluginManagement, resolving the included build's
+     * own dependencies (e.g. AGP from Google's maven). Empty (the default) writes
+     * nothing, keeping Gradle's plugin-portal default.
+     */
+    protected List<String> pluginRepositoryNotations() {
+        []
+    }
+
+    /**
      * Writes settings.gradle.xdcl applying the plugin(s). Since javaVersion is strictly
      * required, a settings-stratum default supplies it build-wide.
      */
@@ -32,10 +50,13 @@ abstract class AbstractEcosystemTest extends Specification {
         sb << 'settings {\n'
         sb << '  pluginManagement {\n'
         sb << "    includedBuilds [\"${pluginBuildDir()}\"]\n"
+        if (!pluginRepositoryNotations().empty) {
+            sb << "    repositories [${pluginRepositoryNotations().join(', ')}]\n"
+        }
         sb << '  }\n'
         sb << "  plugins [${pluginIds().collect { "{ id \"$it\" }" }.join(', ')}]\n"
         sb << '  dependencyResolutionManagement {\n'
-        sb << '    repositories [:mavenCentral]\n'
+        sb << "    repositories [${repositoryNotations().join(', ')}]\n"
         sb << '  }\n'
         sb << '  rootProject { name "example" }\n'
         if (!includes.empty) {

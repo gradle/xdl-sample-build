@@ -1,4 +1,4 @@
 settings {
   rootProject { name "build-logic" }
-  include ["common", "jvm-ecosystem", "kmp-ecosystem"]
+  include ["common", "jvm-ecosystem", "kmp-ecosystem", "android-ecosystem"]
 }

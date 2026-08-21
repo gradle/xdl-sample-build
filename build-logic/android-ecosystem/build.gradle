@@ -1,0 +1,53 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'xdcl-gradle-plugin'
+    id 'groovy' // for Spock testing
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    // Two roles: schema composition for codegen (org.gradle.experimental.common
+    // types) AND the compiled facade classes the reactions compile against.
+    api project(':common')
+    // The reactions apply and configure the official Android Gradle Plugin.
+    implementation 'com.android.tools.build:gradle:9.3.1'
+    // Kotlin compiler-plugin gradle plugins the feature extensions apply.
+    implementation 'org.jetbrains.kotlin:kotlin-serialization:2.2.21'
+    implementation 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.2.21'
+    // KSP-family gradle plugins (hilt, room).
+    // 2.3.x is the KSP line that supports AGP built-in Kotlin (the 2.2.21-2.0.x
+    // line hard-fails with "KSP is not compatible with built-in Kotlin").
+    implementation 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.11'
+    implementation 'com.google.dagger:hilt-android-gradle-plugin:2.60.1'
+    implementation 'androidx.room:room-gradle-plugin:2.8.4'
+}
+
+testing {
+    suites {
+        integTest(JvmTestSuite) {
+            useSpock()
+            dependencies {
+                implementation gradleTestKit()
+                implementation testFixtures(project(':common'))
+            }
+            targets.all {
+                testTask.configure {
+                    // The scaffolded test builds are .gradle.xdcl scripts, so they must run
+                    // the same xdcl-enabled distribution that is running this build.
+                    systemProperty 'xdcl.gradle.home', gradle.gradleHomeDir.absolutePath
+                    // The plugin under test resolves as a real included build (the whole
+                    // multi-project build-logic build).
+                    systemProperty 'xdcl.plugin.build.dir', rootDir.absolutePath
+                }
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn(testing.suites.integTest)
+}

@@ -1,0 +1,175 @@
+// The Android ecosystem project types. Shared records and traits live in
+// :common (org.gradle.experimental.common).
+package org.gradle.experimental.android
+
+import org.gradle.experimental.common
+import xdcl.gradle.bootstrap
+
+// ── dependencies ──────────────────────────────────────────────────────────────
+
+/// Application-side dependencies incl. the AGP lint configurations.
+record AndroidDependencies {
+  implementation: [DependencyDeclaration]?
+  compileOnly: [DependencyDeclaration]?
+  runtimeOnly: [DependencyDeclaration]?
+  lintChecks: [DependencyDeclaration]?
+  lintPublish: [DependencyDeclaration]?
+}
+
+/// Library flavor adds api. Fields duplicated — xdsl has no record inheritance.
+record AndroidLibraryDependencies {
+  api: [DependencyDeclaration]?
+  implementation: [DependencyDeclaration]?
+  compileOnly: [DependencyDeclaration]?
+  runtimeOnly: [DependencyDeclaration]?
+  lintChecks: [DependencyDeclaration]?
+  lintPublish: [DependencyDeclaration]?
+}
+
+/// Test scopes: androidImplementation -> androidTestImplementation.
+record AndroidTestingDependencies {
+  implementation: [DependencyDeclaration]?
+  compileOnly: [DependencyDeclaration]?
+  runtimeOnly: [DependencyDeclaration]?
+  androidImplementation: [DependencyDeclaration]?
+}
+
+// ── build types ───────────────────────────────────────────────────────────────
+
+record Minify {
+  enabled: Bool?                      // reaction convention: false
+}
+
+record AndroidBuildType {
+  dependencies: BasicDependencies?       // -> <type>Implementation etc.
+  minify: Minify?
+  proguardFiles: [String]?               // project-relative paths
+  defaultProguardFiles: [String]?        // names resolved via android.getDefaultProguardFile
+}
+
+/// The two AGP build types, as static slots.
+record AndroidBuildTypes {
+  debug: AndroidBuildType?
+  release: AndroidBuildType?
+}
+
+// ── testing ───────────────────────────────────────────────────────────────────
+
+record TestOptions {
+  includeAndroidResources: Bool?      // convention false
+  returnDefaultValues: Bool?          // convention false
+}
+
+record AndroidTesting {
+  dependencies: AndroidTestingDependencies?
+  testOptions: TestOptions?
+  failOnNoDiscoveredTests: Bool?      // convention true
+}
+
+// ── lint ──────────────────────────────────────────────────────────────────────
+
+/// Lint reporting options.
+record Lint {
+  xmlReport: Bool?                    // convention false
+  checkDependencies: Bool?            // convention false
+}
+
+// ── kotlin-family feature extensions ──────────────────────────────────────────
+
+/// Core library desugaring. Convention: enabled when jdkVersion > 8.
+record Desugaring {
+  enabled: Bool?
+  libVersion: String?                    // convention 2.1.5 (com.android.tools:desugar_jdk_libs)
+}
+
+record KotlinSerialization {
+  enabled: Bool?                         // convention false
+  version: String?                       // runtime version, convention 1.9.0
+  jsonEnabled: Bool?                     // convention false; adds kotlinx-serialization-json
+}
+
+record Compose {
+  enabled: Bool?                         // convention false
+}
+
+record Hilt {
+  enabled: Bool?                         // convention false
+}
+
+record Room {
+  enabled: Bool?                         // convention false
+  version: String?                       // runtime/compiler version, convention 2.8.4
+  schemaDirectory: String?               // exported schema location (auto-migrations)
+}
+
+// ── view/data binding ─────────────────────────────────────────────────────────
+
+record ViewBinding {
+  enabled: Bool?
+}
+
+record DataBinding {
+  enabled: Bool?
+}
+
+// ── the shared android surface ────────────────────────────────────────────────
+
+/// Everything shared by androidLibrary and androidApplication.
+/// `dependencies` is deliberately NOT here: the library needs the api-bearing
+/// record, so each template declares its own.
+trait AndroidSoftware {
+  namespace: String?
+  compileSdk: Int?
+  minSdk: Int?                           // convention 21
+  targetSdk: Int?                        // wired only where AGP still supports it (applications)
+  jdkVersion: Int                        // REQUIRED — no default anywhere
+  vectorDrawablesUseSupportLibrary: Bool?   // convention false
+  buildTypes: AndroidBuildTypes?
+  testing: AndroidTesting?
+  lint: Lint?
+  coreLibraryDesugaring: Desugaring?
+  kotlinSerialization: KotlinSerialization?
+  compose: Compose?
+  hilt: Hilt?
+  room: Room?
+}
+
+// ── templates ─────────────────────────────────────────────────────────────────
+
+/// A library implemented for Android devices.
+template AndroidLibrary with AndroidSoftware & HasGroupAndVersion & DefaultsContributor {
+  androidLibrary {
+    dependencies: AndroidLibraryDependencies?
+    consumerProguardFiles: [String]?
+    buildConfig: Bool?                // convention false (AGP default)
+  }
+}
+
+/// An application implemented for Android devices.
+template AndroidApplication with AndroidSoftware & HasGroupAndVersion & DefaultsContributor {
+  androidApplication {
+    dependencies: AndroidDependencies?
+    applicationId: String?
+    versionName: String?
+    versionCode: Int?
+    viewBinding: ViewBinding?
+    dataBinding: DataBinding?
+  }
+}
+
+/// A standalone instrumented-test module — deliberately NOT AndroidSoftware;
+/// com.android.test supports only the basic dependency scopes.
+template AndroidTest with HasGroupAndVersion & DefaultsContributor {
+  androidTest {
+    namespace: String?
+    compileSdk: Int?
+    minSdk: Int?
+    targetSdk: Int?
+    jdkVersion: Int
+    buildConfig: Bool?
+    dependencies: BasicDependencies?
+    testOptions: TestOptions?
+    /// The project this module's instrumented tests run against.
+    targetProjectPath: String
+  }
+}
