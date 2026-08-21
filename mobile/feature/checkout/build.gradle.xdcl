@@ -1,0 +1,14 @@
+composeFeature {
+  namespace "com.acme.store.mobile.feature.checkout"
+  kotlinSerialization {
+    enabled true
+    jsonEnabled true
+  }
+  dependencies {
+    implementation [
+      { project ":mobile:design-system" },
+      { project ":mobile:data" },
+      { project ":shared:money" }
+    ]
+  }
+}

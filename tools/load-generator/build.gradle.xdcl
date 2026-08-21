@@ -1,0 +1,14 @@
+jvmApplication {
+  mainClass "com.acme.store.tools.load.LoadGenerator"
+  jvmArguments ["-Xmx1g"]
+  dependencies {
+    implementation [
+      "com.squareup.okhttp3:okhttp:4.12.0",
+      { project ":shared:api-contract" }
+    ]
+  }
+  targets [
+    17: {},
+    21: {}
+  ]
+}

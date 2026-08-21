@@ -1,0 +1,9 @@
+kotlinJvmLibrary {
+  dependencies {
+    api [
+      { project ":shared:model" },
+      { project ":shared:money" }
+    ]
+    implementation ["com.fasterxml.jackson.core:jackson-annotations:2.18.2"]
+  }
+}

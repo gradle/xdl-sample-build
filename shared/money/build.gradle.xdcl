@@ -1,0 +1,7 @@
+kotlinLibrary {
+  version "2.1.0"
+  languageVersion "1.9"
+  targets {
+    jvm { jdkVersion 11 }
+  }
+}

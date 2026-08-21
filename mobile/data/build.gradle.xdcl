@@ -1,0 +1,19 @@
+androidLibrary {
+  namespace "com.acme.store.mobile.data"
+  hilt { enabled true }
+  room {
+    enabled true
+    schemaDirectory "schemas"
+  }
+  dependencies {
+    implementation [
+      { project ":shared:model" },
+      "androidx.datastore:datastore-preferences:1.1.2"
+    ]
+  }
+  testing {
+    dependencies {
+      implementation ["junit:junit:4.13.2"]
+    }
+  }
+}

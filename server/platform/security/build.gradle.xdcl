@@ -1,0 +1,14 @@
+jvmLibrary {
+  dependencies {
+    api ["com.auth0:java-jwt:4.4.0"]
+    implementation [{ project ":shared:util" }]
+  }
+  targets [
+    17: {},
+    21: {
+      dependencies {
+        implementation ["org.bouncycastle:bcprov-jdk18on:1.79"]
+      }
+    }
+  ]
+}

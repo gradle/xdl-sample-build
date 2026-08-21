@@ -1,0 +1,15 @@
+javaApplication {
+  mainClass "com.acme.store.payment.PaymentServer"
+  dependencies {
+    implementation [
+      "com.fasterxml.jackson.core:jackson-databind:2.18.2",
+      "io.github.resilience4j:resilience4j-circuitbreaker:2.2.0",
+      { project ":shared:money" },
+      { project ":server:platform:persistence" },
+      { project ":server:platform:security" },
+      { project ":shared:logging" }
+    ]
+    runtimeOnly ["ch.qos.logback:logback-classic:1.5.16"]
+  }
+  checkstyle {}
+}

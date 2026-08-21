@@ -1,0 +1,14 @@
+kotlinApplication {
+  dependencies {
+    implementation ["com.github.ajalt.clikt:clikt:5.0.1"]
+  }
+  targets {
+    jvm {
+      jdkVersion 17
+      mainClass "com.acme.store.tools.admin.MainKt"
+      dependencies {
+        implementation [{ project ":shared:api-contract" }]
+      }
+    }
+  }
+}

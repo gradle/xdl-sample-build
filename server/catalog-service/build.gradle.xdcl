@@ -1,0 +1,20 @@
+kotlinJvmApplication {
+  mainClass "com.acme.store.catalog.MainKt"
+  jvmArguments ["-Xmx512m", "-Dacme.env=dev"]
+  dependencies {
+    implementation [
+      "io.ktor:ktor-server-netty:3.0.3",
+      "io.ktor:ktor-serialization-kotlinx-json:3.0.3",
+      { project ":shared:model" },
+      { project ":shared:api-contract" },
+      { project ":server:platform:persistence" },
+      { project ":shared:logging" }
+    ]
+    runtimeOnly ["ch.qos.logback:logback-classic:1.5.16"]
+  }
+  testing {
+    suites [
+      test: jupiterSuite {}
+    ]
+  }
+}

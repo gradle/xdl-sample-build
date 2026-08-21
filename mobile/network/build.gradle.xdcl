@@ -1,0 +1,11 @@
+androidLibrary {
+  namespace "com.acme.store.mobile.network"
+  dependencies {
+    api [{ project ":shared:api-contract" }]
+    implementation [
+      "com.squareup.retrofit2:retrofit:2.11.0",
+      "com.squareup.okhttp3:okhttp:4.12.0"
+    ]
+    runtimeOnly ["com.squareup.okhttp3:logging-interceptor:4.12.0"]
+  }
+}

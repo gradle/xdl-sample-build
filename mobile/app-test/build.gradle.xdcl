@@ -1,0 +1,12 @@
+androidTest {
+  namespace "com.acme.store.mobile.apptest"
+  compileSdk 36
+  jdkVersion 17
+  targetProjectPath ":mobile:app"
+  dependencies {
+    implementation [
+      "androidx.test.ext:junit:1.2.1",
+      "androidx.test.espresso:espresso-core:3.6.1"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+kotlinJvmApplication {
+  mainClass "com.acme.store.order.MainKt"
+  jvmArguments ["-Xmx512m", "-Dacme.env=dev"]
+  dependencies {
+    implementation [
+      "io.ktor:ktor-server-netty:3.0.3",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1",
+      { project ":shared:model" },
+      { project ":shared:api-contract" },
+      { project ":server:platform:persistence" },
+      { project ":server:platform:messaging" },
+      { project ":shared:logging" }
+    ]
+    runtimeOnly ["ch.qos.logback:logback-classic:1.5.16"]
+  }
+  testing {
+    suites [
+      test: jupiterSuite {},
+      integTest: {}
+    ]
+  }
+}
