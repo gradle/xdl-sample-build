@@ -168,7 +168,14 @@ extension Compose for AndroidSoftware {
 /// `@HiltAndroidApp` / `@Inject` annotations are processed without further
 /// setup.
 extension Hilt for AndroidSoftware {
-  hilt {}
+  hilt {
+    /// Aggregates the transitive classpath's Hilt/Dagger annotations in a
+    /// dedicated task (`hiltAggregateDeps<Variant>`), keeping annotation
+    /// processing incremental and shareable. Hilt's own default; set `false`
+    /// only to fall back to compile-classpath aggregation when the task
+    /// causes classpath issues.
+    enableAggregatingTask: Bool = true
+  }
 }
 
 /// Room persistence, as an opt-in feature: activating `room { … }` applies

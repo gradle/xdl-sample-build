@@ -15,6 +15,45 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
               hilt {}
             }
             ''')
+        writeHiltSources()
+
+        when:
+        def result = succeeds(":app:assembleDebug")
+
+        then:
+        result.task(":app:assembleDebug").outcome == SUCCESS
+        // The schema default (enableAggregatingTask true) reaches the hilt plugin.
+        result.task(":app:hiltAggregateDepsDebug").outcome == SUCCESS
+        // KSP actually processed the hilt annotations.
+        findClassFile("app", "Hilt_MainApplication") != null
+    }
+
+    def "disabling the aggregating task falls back to classpath aggregation"() {
+        given:
+        writeAndroidDefaultSettings(["app"])
+        file("app/build.gradle.xdcl", '''
+            androidApplication {
+              namespace "org.example.app"
+              compileSdk 36
+              applicationId "org.example.app"
+              hilt {
+                enableAggregatingTask false
+              }
+            }
+            ''')
+        writeHiltSources()
+
+        when:
+        def result = succeeds(":app:assembleDebug")
+
+        then:
+        result.task(":app:assembleDebug").outcome == SUCCESS
+        result.task(":app:hiltAggregateDepsDebug") == null
+        // The non-aggregating path still processes the hilt annotations.
+        findClassFile("app", "Hilt_MainApplication") != null
+    }
+
+    private void writeHiltSources() {
         file("app/src/main/AndroidManifest.xml", '''
             <manifest>
                 <application/>
@@ -38,13 +77,5 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
                 fun greet(): String = "injected hello"
             }
             ''')
-
-        when:
-        def result = succeeds(":app:assembleDebug")
-
-        then:
-        result.task(":app:assembleDebug").outcome == SUCCESS
-        // KSP actually processed the hilt annotations.
-        findClassFile("app", "Hilt_MainApplication") != null
     }
 }
