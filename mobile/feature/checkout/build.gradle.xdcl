@@ -1,7 +1,6 @@
 composeFeature {
   namespace "com.acme.store.mobile.feature.checkout"
   kotlinSerialization {
-    enabled true
     jsonEnabled true
   }
   dependencies {

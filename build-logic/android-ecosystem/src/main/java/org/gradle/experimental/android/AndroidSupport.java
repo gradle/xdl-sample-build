@@ -61,11 +61,9 @@ final class AndroidSupport {
         });
 
         configureDesugaring(project, data, android, jdkVersion);
-        configureKotlinSerialization(project, data);
     }
 
     static final String DEFAULT_DESUGAR_LIB_VERSION = "2.1.5";
-    static final String DEFAULT_SERIALIZATION_VERSION = "1.9.0";
 
     /** Convention: desugar automatically whenever a JDK newer than 8 is targeted. */
     private static void configureDesugaring(Project project, AndroidSoftware data, CommonExtension android, int jdkVersion) {
@@ -80,21 +78,6 @@ final class AndroidSupport {
                 .map(desugaring -> desugaring.libVersion().getOrElse(DEFAULT_DESUGAR_LIB_VERSION))
                 .orElse(DEFAULT_DESUGAR_LIB_VERSION);
         project.getDependencies().add("coreLibraryDesugaring", "com.android.tools:desugar_jdk_libs:" + libVersion);
-    }
-
-    /** Applies the serialization compiler plugin (works under built-in Kotlin). */
-    private static void configureKotlinSerialization(Project project, AndroidSoftware data) {
-        data.kotlinSerialization().ifPresent(serialization -> {
-            if (!serialization.enabled().getOrElse(false)) {
-                return;
-            }
-            project.getPluginManager().apply("org.jetbrains.kotlin.plugin.serialization");
-            if (serialization.jsonEnabled().getOrElse(false)) {
-                project.getDependencies().add("implementation",
-                        "org.jetbrains.kotlinx:kotlinx-serialization-json:"
-                                + serialization.version().getOrElse(DEFAULT_SERIALIZATION_VERSION));
-            }
-        });
     }
 
     /** Build-type wiring: minify, per-type dependencies, proguard files. */

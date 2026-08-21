@@ -10,6 +10,7 @@ plugin {
     :org.gradle.experimental.android.ComposeReaction
     :org.gradle.experimental.android.HiltReaction
     :org.gradle.experimental.android.RoomReaction
+    :org.gradle.experimental.android.KotlinSerializationReaction
     :org.gradle.experimental.common.HasGroupAndVersionReaction
   ]
 }

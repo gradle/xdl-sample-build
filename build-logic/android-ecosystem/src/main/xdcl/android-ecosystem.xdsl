@@ -143,16 +143,17 @@ record Desugaring {
   libVersion: String?                    // convention 2.1.5 (com.android.tools:desugar_jdk_libs)
 }
 
-/// Kotlin serialization: the compiler plugin that generates serializers for
-/// `@Serializable` classes.
-record KotlinSerialization {
-  /// Turns the feature on; the serialization compiler plugin is applied.
-  enabled: Bool?                         // convention false
-  /// The kotlinx-serialization runtime version used for the JSON artifact.
-  version: String?                       // runtime version, convention 1.9.0
-  /// Also adds the `kotlinx-serialization-json` runtime, for the common case
-  /// of serializing to and from JSON.
-  jsonEnabled: Bool?                     // convention false; adds kotlinx-serialization-json
+/// Kotlin serialization, as an opt-in feature: activating
+/// `kotlinSerialization { … }` applies the compiler plugin that generates
+/// serializers for `@Serializable` classes.
+extension KotlinSerialization for AndroidSoftware {
+  kotlinSerialization {
+    /// The kotlinx-serialization runtime version used for the JSON artifact.
+    version: String?                       // runtime version, convention 1.9.0
+    /// Also adds the `kotlinx-serialization-json` runtime, for the common case
+    /// of serializing to and from JSON.
+    jsonEnabled: Bool?                     // convention false; adds kotlinx-serialization-json
+  }
 }
 
 /// Jetpack Compose, as an opt-in feature: activating `compose {}` wires the
@@ -273,8 +274,6 @@ trait AndroidSoftware {
   lint: Lint?
   /// Newer-JDK APIs on old API levels; auto-enabled when jdkVersion > 8.
   coreLibraryDesugaring: Desugaring?
-  /// Kotlin serialization support.
-  kotlinSerialization: KotlinSerialization?
 }
 
 // ── templates ─────────────────────────────────────────────────────────────────
