@@ -7,6 +7,9 @@ plugin {
     :org.gradle.experimental.android.AndroidApplicationReaction
     :org.gradle.experimental.android.AndroidTestReaction
     :org.gradle.experimental.android.AndroidSoftwareReaction
+    :org.gradle.experimental.android.ComposeReaction
+    :org.gradle.experimental.android.HiltReaction
+    :org.gradle.experimental.android.RoomReaction
     :org.gradle.experimental.common.HasGroupAndVersionReaction
   ]
 }

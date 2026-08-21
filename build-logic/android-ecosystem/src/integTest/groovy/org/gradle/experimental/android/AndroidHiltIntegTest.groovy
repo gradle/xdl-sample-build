@@ -12,9 +12,7 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
               namespace "org.example.app"
               compileSdk 36
               applicationId "org.example.app"
-              hilt {
-                enabled true
-              }
+              hilt {}
             }
             ''')
         file("app/src/main/AndroidManifest.xml", '''

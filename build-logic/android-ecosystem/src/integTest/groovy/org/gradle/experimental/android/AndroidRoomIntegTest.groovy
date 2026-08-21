@@ -12,7 +12,6 @@ class AndroidRoomIntegTest extends AbstractAndroidEcosystemTest {
               namespace "org.example.lib"
               compileSdk 36
               room {
-                enabled true
                 schemaDirectory "schemas"
               }
             }

@@ -155,34 +155,35 @@ record KotlinSerialization {
   jsonEnabled: Bool?                     // convention false; adds kotlinx-serialization-json
 }
 
-/// Jetpack Compose. Enabling wires the Compose compiler plugin, the Compose
-/// BOM, and the ui-tooling/preview artifacts — so Compose dependencies can be
-/// declared without versions, e.g. `implementation ["androidx.compose.ui:ui"]`.
-record Compose {
-  /// Turns Compose on for this component.
-  enabled: Bool?                         // convention false
+/// Jetpack Compose, as an opt-in feature: activating `compose {}` wires the
+/// Compose compiler plugin, the Compose BOM, and the ui-tooling/preview
+/// artifacts — so Compose dependencies can be declared without versions, e.g.
+/// `implementation ["androidx.compose.ui:ui"]`.
+extension Compose for AndroidSoftware {
+  compose {}
 }
 
-/// Hilt dependency injection. Enabling applies Hilt and KSP and adds the
-/// runtime and compiler, so `@HiltAndroidApp` / `@Inject` annotations are
-/// processed without further setup.
-record Hilt {
-  /// Turns Hilt on for this component.
-  enabled: Bool?                         // convention false
+/// Hilt dependency injection, as an opt-in feature: activating `hilt {}`
+/// applies Hilt and KSP and adds the runtime and compiler, so
+/// `@HiltAndroidApp` / `@Inject` annotations are processed without further
+/// setup.
+extension Hilt for AndroidSoftware {
+  hilt {}
 }
 
-/// Room persistence. Enabling applies Room and KSP and adds the runtime, ktx,
-/// and compiler artifacts, so `@Entity` / `@Dao` / `@Database` classes are
-/// processed without further setup.
-record Room {
-  /// Turns Room on for this component.
-  enabled: Bool?                         // convention false
-  /// The Room runtime/compiler version.
-  version: String?                       // runtime/compiler version, convention 2.8.4
-  /// Directory where Room exports a JSON schema per database version, as a
-  /// project-relative path like "schemas". Commit the exported files: they
-  /// are the history auto-migrations are computed from.
-  schemaDirectory: String?               // exported schema location (auto-migrations)
+/// Room persistence, as an opt-in feature: activating `room { … }` applies
+/// Room and KSP and adds the runtime, ktx, and compiler artifacts, so
+/// `@Entity` / `@Dao` / `@Database` classes are processed without further
+/// setup.
+extension Room for AndroidSoftware {
+  room {
+    /// The Room runtime/compiler version.
+    version: String?                       // runtime/compiler version, convention 2.8.4
+    /// Directory where Room exports a JSON schema per database version, as a
+    /// project-relative path like "schemas". Commit the exported files: they
+    /// are the history auto-migrations are computed from.
+    schemaDirectory: String?               // exported schema location (auto-migrations)
+  }
 }
 
 // ── view/data binding ─────────────────────────────────────────────────────────
@@ -243,12 +244,6 @@ trait AndroidSoftware {
   coreLibraryDesugaring: Desugaring?
   /// Kotlin serialization support.
   kotlinSerialization: KotlinSerialization?
-  /// Jetpack Compose support.
-  compose: Compose?
-  /// Hilt dependency injection.
-  hilt: Hilt?
-  /// Room persistence.
-  room: Room?
 }
 
 // ── templates ─────────────────────────────────────────────────────────────────

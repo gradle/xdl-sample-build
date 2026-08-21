@@ -62,16 +62,10 @@ final class AndroidSupport {
 
         configureDesugaring(project, data, android, jdkVersion);
         configureKotlinSerialization(project, data);
-        configureCompose(project, data, android);
-        configureHilt(project, data);
-        configureRoom(project, data);
     }
 
     static final String DEFAULT_DESUGAR_LIB_VERSION = "2.1.5";
     static final String DEFAULT_SERIALIZATION_VERSION = "1.9.0";
-    // Newest BOM whose compose line (1.11.x) compiles against SDK 36; the
-    // 2026.08.00 BOM (compose 1.12) demands compileSdk 37.
-    static final String COMPOSE_BOM = "androidx.compose:compose-bom:2026.06.01";
 
     /** Convention: desugar automatically whenever a JDK newer than 8 is targeted. */
     private static void configureDesugaring(Project project, AndroidSoftware data, CommonExtension android, int jdkVersion) {
@@ -100,26 +94,6 @@ final class AndroidSupport {
                         "org.jetbrains.kotlinx:kotlinx-serialization-json:"
                                 + serialization.version().getOrElse(DEFAULT_SERIALIZATION_VERSION));
             }
-        });
-    }
-
-    /** Compose wiring: compiler plugin, BOM, tooling deps, Robolectric resources. */
-    private static void configureCompose(Project project, AndroidSoftware data, CommonExtension android) {
-        data.compose().ifPresent(compose -> {
-            if (!compose.enabled().getOrElse(false)) {
-                return;
-            }
-            project.getPluginManager().apply("org.jetbrains.kotlin.plugin.compose");
-            android.getBuildFeatures().setCompose(true);
-
-            var dependencies = project.getDependencies();
-            dependencies.add("implementation", dependencies.platform(COMPOSE_BOM));
-            dependencies.add("testImplementation", dependencies.platform(COMPOSE_BOM));
-            dependencies.add("androidTestImplementation", dependencies.platform(COMPOSE_BOM));
-            dependencies.add("implementation", "androidx.compose.ui:ui-tooling-preview");
-            dependencies.add("debugImplementation", "androidx.compose.ui:ui-tooling");
-
-            android.getTestOptions().getUnitTests().setIncludeAndroidResources(true);
         });
     }
 
@@ -163,49 +137,6 @@ final class AndroidSupport {
             JvmSupport.addDependencies(project, "testCompileOnly", dependencies.compileOnly().getOrElse(List.of()));
             JvmSupport.addDependencies(project, "testRuntimeOnly", dependencies.runtimeOnly().getOrElse(List.of()));
             JvmSupport.addDependencies(project, "androidTestImplementation", dependencies.androidImplementation().getOrElse(List.of()));
-        });
-    }
-
-    static final String HILT_VERSION = "2.60.1";
-    static final String DEFAULT_ROOM_VERSION = "2.8.4";
-
-    /** Hilt wiring: KSP + the hilt plugin + the runtime/compiler dependencies. */
-    private static void configureHilt(Project project, AndroidSoftware data) {
-        data.hilt().ifPresent(hilt -> {
-            if (!hilt.enabled().getOrElse(false)) {
-                return;
-            }
-            project.getPluginManager().apply("com.google.devtools.ksp");
-            project.getDependencies().add("ksp", "com.google.dagger:hilt-android-compiler:" + HILT_VERSION);
-            project.getPluginManager().apply("dagger.hilt.android.plugin");
-            project.getDependencies().add("implementation", "com.google.dagger:hilt-android:" + HILT_VERSION);
-            project.getDependencies().add("kspTest", "com.google.dagger:hilt-android-compiler:" + HILT_VERSION);
-        });
-    }
-
-    /** Room wiring: room + KSP plugins, kotlin codegen, schema directory, deps. */
-    private static void configureRoom(Project project, AndroidSoftware data) {
-        data.room().ifPresent(room -> {
-            if (!room.enabled().getOrElse(false)) {
-                return;
-            }
-            project.getPluginManager().apply("androidx.room");
-            project.getPluginManager().apply("com.google.devtools.ksp");
-
-            project.getExtensions().getByType(com.google.devtools.ksp.gradle.KspExtension.class)
-                    .arg("room.generateKotlin", "true");
-
-            androidx.room.gradle.RoomExtension roomExtension =
-                    project.getExtensions().getByType(androidx.room.gradle.RoomExtension.class);
-            String schemaDirectory = room.schemaDirectory().getOrNull();
-            if (schemaDirectory != null) {
-                roomExtension.schemaDirectory(schemaDirectory);
-            }
-
-            String version = room.version().getOrElse(DEFAULT_ROOM_VERSION);
-            project.getDependencies().add("implementation", "androidx.room:room-runtime:" + version);
-            project.getDependencies().add("implementation", "androidx.room:room-ktx:" + version);
-            project.getDependencies().add("ksp", "androidx.room:room-compiler:" + version);
         });
     }
 

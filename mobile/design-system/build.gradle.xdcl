@@ -1,6 +1,6 @@
 androidLibrary {
   namespace "com.acme.store.mobile.designsystem"
-  compose { enabled true }
+  compose {}
   consumerProguardFiles ["consumer-rules.pro"]
   dependencies {
     api ["androidx.compose.material3:material3"]

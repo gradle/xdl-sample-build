@@ -1,8 +1,7 @@
 androidLibrary {
   namespace "com.acme.store.mobile.data"
-  hilt { enabled true }
+  hilt {}
   room {
-    enabled true
     schemaDirectory "schemas"
   }
   dependencies {

@@ -74,9 +74,7 @@ class AndroidKotlinExtIntegTest extends AbstractAndroidEcosystemTest {
               compileSdk 36
               minSdk 23
               applicationId "org.example.app"
-              compose {
-                enabled true
-              }
+              compose {}
               dependencies {
                 implementation ["androidx.compose.runtime:runtime"]
               }

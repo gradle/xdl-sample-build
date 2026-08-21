@@ -3,8 +3,8 @@ androidApplication {
   applicationId "com.acme.store.mobile"
   versionName "1.0.0"
   versionCode 1
-  compose { enabled true }
-  hilt { enabled true }
+  compose {}
+  hilt {}
   dependencies {
     implementation [
       { project ":mobile:design-system" },
