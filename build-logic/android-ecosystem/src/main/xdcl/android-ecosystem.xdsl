@@ -160,7 +160,31 @@ record KotlinSerialization {
 /// artifacts — so Compose dependencies can be declared without versions, e.g.
 /// `implementation ["androidx.compose.ui:ui"]`.
 extension Compose for AndroidSoftware {
-  compose {}
+  compose {
+    /// Directory the Compose compiler writes its per-module metrics to
+    /// (JSON with composable/skippability counts), resolved against the
+    /// project directory, e.g. "build/compose-metrics". Setting a
+    /// destination is what enables metrics.
+    metricsDestination: String?
+    /// Directory the Compose compiler writes its readable reports to
+    /// (per-composable skippability/restartability listings), resolved
+    /// against the project directory. Setting a destination is what
+    /// enables reports.
+    reportsDestination: String?
+    /// A stability configuration file declaring external classes the
+    /// compiler should treat as stable, resolved against the project
+    /// directory, e.g. "compose-stability.conf".
+    stabilityConfigurationFile: String?
+    /// Strong skipping: composables with unstable parameters also become
+    /// skippable. The compiler's own default is on — set `false` to opt out.
+    strongSkipping: Bool?
+    /// Optimizes the groups generated around non-skipping composables.
+    /// The compiler's own default is off.
+    nonSkippingGroupOptimization: Bool?
+    /// Embeds source information for tooling (layout inspection, previews).
+    /// The compiler's own default is on — set `false` to strip it.
+    includeSourceInformation: Bool?
+  }
 }
 
 /// Hilt dependency injection, as an opt-in feature: activating `hilt {}`
