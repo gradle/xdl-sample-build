@@ -9,60 +9,111 @@ import xdcl.gradle.bootstrap
 
 /// Application-side dependencies incl. the AGP lint configurations.
 record AndroidDependencies {
+  /// Dependencies the component's own code compiles and runs against.
   implementation: [DependencyDeclaration]?
+  /// Dependencies needed to compile but excluded from the APK/AAR —
+  /// annotations, or APIs provided at runtime by the platform.
   compileOnly: [DependencyDeclaration]?
+  /// Dependencies packaged for runtime only, invisible at compile time.
   runtimeOnly: [DependencyDeclaration]?
+  /// Custom lint rule jars to run when this module's code is analyzed.
   lintChecks: [DependencyDeclaration]?
+  /// Lint rule jars to package into the published artifact so they run in
+  /// consumers' lint analysis too.
   lintPublish: [DependencyDeclaration]?
 }
 
 /// Library flavor adds api. Fields duplicated — xdsl has no record inheritance.
 record AndroidLibraryDependencies {
+  /// Dependencies that are part of the library's public API: types from them
+  /// appear in the library's own signatures, so consumers get them on their
+  /// compile classpath too. Prefer `implementation` unless a type leaks.
   api: [DependencyDeclaration]?
+  /// Dependencies the library's own code compiles and runs against.
+  /// Not exported: consumers of the library do not see them at compile time.
   implementation: [DependencyDeclaration]?
+  /// Dependencies needed to compile but excluded from the AAR — annotations,
+  /// or APIs provided at runtime by the platform.
   compileOnly: [DependencyDeclaration]?
+  /// Dependencies packaged for runtime only, invisible at compile time.
   runtimeOnly: [DependencyDeclaration]?
+  /// Custom lint rule jars to run when this module's code is analyzed.
   lintChecks: [DependencyDeclaration]?
+  /// Lint rule jars to package into the AAR so they run in consumers' lint
+  /// analysis too.
   lintPublish: [DependencyDeclaration]?
 }
 
 /// Test scopes: androidImplementation -> androidTestImplementation.
 record AndroidTestingDependencies {
+  /// Dependencies for the local unit tests in `src/test`.
   implementation: [DependencyDeclaration]?
+  /// Compile-time-only dependencies for the local unit tests.
   compileOnly: [DependencyDeclaration]?
+  /// Runtime-only dependencies for the local unit tests.
   runtimeOnly: [DependencyDeclaration]?
+  /// Dependencies for the on-device instrumented tests in `src/androidTest`.
   androidImplementation: [DependencyDeclaration]?
 }
 
 // ── build types ───────────────────────────────────────────────────────────────
 
+/// Code shrinking and obfuscation via R8.
 record Minify {
+  /// Runs R8 on this build type: unused code is stripped and names are
+  /// obfuscated according to the build type's proguard files. Typically
+  /// enabled for `release` only — debugging minified code is painful.
   enabled: Bool?                      // reaction convention: false
 }
 
+/// Configuration for one AGP build type.
 record AndroidBuildType {
+  /// Dependencies wired only into this build type — e.g. an in-memory fake
+  /// for debug, or a crash reporter for release only.
   dependencies: BasicDependencies?       // -> <type>Implementation etc.
+  /// R8 shrinking/obfuscation for this build type.
   minify: Minify?
+  /// This module's own keep-rule files, as project-relative paths, e.g.
+  /// ["proguard-rules.pro"]. Only consulted when minify is enabled.
   proguardFiles: [String]?               // project-relative paths
+  /// Names of rule files bundled with AGP to start from — most builds want
+  /// ["proguard-android-optimize.txt"] (or "proguard-android.txt" to skip
+  /// optimization). Only consulted when minify is enabled.
   defaultProguardFiles: [String]?        // names resolved via android.getDefaultProguardFile
 }
 
 /// The two AGP build types, as static slots.
 record AndroidBuildTypes {
+  /// The debuggable development build type.
   debug: AndroidBuildType?
+  /// The build type shipped to users; the usual place for minify + proguard.
   release: AndroidBuildType?
 }
 
 // ── testing ───────────────────────────────────────────────────────────────────
 
+/// Options for the local (on-JVM) unit tests.
 record TestOptions {
+  /// Makes Android resources, assets, and the manifest available to unit
+  /// tests — required by Robolectric.
   includeAndroidResources: Bool?      // convention false
+  /// Makes unmocked `android.jar` methods return type defaults (null, 0,
+  /// false) instead of throwing. A blunt instrument: prefer mocking, and
+  /// reach for this only when legacy code touches the framework incidentally.
   returnDefaultValues: Bool?          // convention false
 }
 
+/// Local unit-test configuration for an android component.
 record AndroidTesting {
+  /// Dependencies for unit tests (`src/test`) and instrumented tests
+  /// (`src/androidTest`). Android unit tests run on JUnit 4, so a typical
+  /// setup is `implementation ["junit:junit:4.13.2"]`.
   dependencies: AndroidTestingDependencies?
+  /// Unit-test execution options.
   testOptions: TestOptions?
+  /// Fails a test task that discovers no tests — catches suites silently
+  /// dropped by misconfiguration. Disable for modules that legitimately have
+  /// no tests yet.
   failOnNoDiscoveredTests: Bool?      // convention true
 }
 
@@ -70,45 +121,84 @@ record AndroidTesting {
 
 /// Lint reporting options.
 record Lint {
+  /// Also writes the machine-readable XML report, for CI tooling that
+  /// ingests lint results.
   xmlReport: Bool?                    // convention false
+  /// Analyzes this module's dependencies as part of its own lint run, so
+  /// issues in depended-on modules surface here. Slower but thorough —
+  /// typically enabled on the app module only.
   checkDependencies: Bool?            // convention false
 }
 
 // ── kotlin-family feature extensions ──────────────────────────────────────────
 
-/// Core library desugaring. Convention: enabled when jdkVersion > 8.
+/// Core library desugaring: makes newer JDK APIs (java.time, streams,
+/// java.util.function, ...) usable on old Android API levels by rewriting
+/// them at build time.
 record Desugaring {
+  /// When omitted, desugaring enables automatically whenever `jdkVersion` is
+  /// above 8 — set `false` to opt out despite a modern JDK target.
   enabled: Bool?
+  /// The desugared-library version (`com.android.tools:desugar_jdk_libs`).
   libVersion: String?                    // convention 2.1.5 (com.android.tools:desugar_jdk_libs)
 }
 
+/// Kotlin serialization: the compiler plugin that generates serializers for
+/// `@Serializable` classes.
 record KotlinSerialization {
+  /// Turns the feature on; the serialization compiler plugin is applied.
   enabled: Bool?                         // convention false
+  /// The kotlinx-serialization runtime version used for the JSON artifact.
   version: String?                       // runtime version, convention 1.9.0
+  /// Also adds the `kotlinx-serialization-json` runtime, for the common case
+  /// of serializing to and from JSON.
   jsonEnabled: Bool?                     // convention false; adds kotlinx-serialization-json
 }
 
+/// Jetpack Compose. Enabling wires the Compose compiler plugin, the Compose
+/// BOM, and the ui-tooling/preview artifacts — so Compose dependencies can be
+/// declared without versions, e.g. `implementation ["androidx.compose.ui:ui"]`.
 record Compose {
+  /// Turns Compose on for this component.
   enabled: Bool?                         // convention false
 }
 
+/// Hilt dependency injection. Enabling applies Hilt and KSP and adds the
+/// runtime and compiler, so `@HiltAndroidApp` / `@Inject` annotations are
+/// processed without further setup.
 record Hilt {
+  /// Turns Hilt on for this component.
   enabled: Bool?                         // convention false
 }
 
+/// Room persistence. Enabling applies Room and KSP and adds the runtime, ktx,
+/// and compiler artifacts, so `@Entity` / `@Dao` / `@Database` classes are
+/// processed without further setup.
 record Room {
+  /// Turns Room on for this component.
   enabled: Bool?                         // convention false
+  /// The Room runtime/compiler version.
   version: String?                       // runtime/compiler version, convention 2.8.4
+  /// Directory where Room exports a JSON schema per database version, as a
+  /// project-relative path like "schemas". Commit the exported files: they
+  /// are the history auto-migrations are computed from.
   schemaDirectory: String?               // exported schema location (auto-migrations)
 }
 
 // ── view/data binding ─────────────────────────────────────────────────────────
 
+/// View binding: generates a typed binding class per XML layout, replacing
+/// `findViewById` with compile-time-safe view references.
 record ViewBinding {
+  /// Turns view-binding class generation on.
   enabled: Bool?
 }
 
+/// Data binding: layout expressions bound to observable data. Heavier than
+/// view binding — prefer view binding unless layouts contain binding
+/// expressions.
 record DataBinding {
+  /// Turns data-binding processing on.
   enabled: Bool?
 }
 
@@ -118,41 +208,84 @@ record DataBinding {
 /// `dependencies` is deliberately NOT here: the library needs the api-bearing
 /// record, so each template declares its own.
 trait AndroidSoftware {
+  /// The component's namespace: the Kotlin/Java package of the generated `R`
+  /// and `BuildConfig` classes, e.g. "org.example.feature.login".
   namespace: String?
+  /// The Android API level compiled against, e.g. `36`. Determines which
+  /// platform APIs the code can see; the matching platform must be installed
+  /// in (or downloadable to) the SDK.
   compileSdk: Int?
+  /// The lowest Android API level the component supports; devices below it
+  /// cannot install the app.
   minSdk: Int?                           // convention 21
+  /// The API level the component is tested against; the platform applies
+  /// compatibility behavior on newer devices. Applications only — AGP no
+  /// longer models targetSdk for libraries.
   targetSdk: Int?                        // wired only where AGP still supports it (applications)
+  /// The JDK used for compilation: source/target compatibility for Java and
+  /// the Kotlin jvmTarget. Required, with no default; most builds supply it
+  /// once for every project as a settings default:
+  ///
+  ///     defaults [
+  ///       AndroidSoftware { jdkVersion 17 }
+  ///     ]
   jdkVersion: Int                        // REQUIRED — no default anywhere
+  /// Renders vector drawables through the support library on pre-API-21
+  /// devices instead of generating PNGs at build time.
   vectorDrawablesUseSupportLibrary: Bool?   // convention false
+  /// Per-build-type configuration (debug/release).
   buildTypes: AndroidBuildTypes?
+  /// Local unit-test configuration.
   testing: AndroidTesting?
+  /// Lint reporting options.
   lint: Lint?
+  /// Newer-JDK APIs on old API levels; auto-enabled when jdkVersion > 8.
   coreLibraryDesugaring: Desugaring?
+  /// Kotlin serialization support.
   kotlinSerialization: KotlinSerialization?
+  /// Jetpack Compose support.
   compose: Compose?
+  /// Hilt dependency injection.
   hilt: Hilt?
+  /// Room persistence.
   room: Room?
 }
 
 // ── templates ─────────────────────────────────────────────────────────────────
 
-/// A library implemented for Android devices.
+/// A library implemented for Android devices, packaged as an AAR.
 template AndroidLibrary with AndroidSoftware & HasGroupAndVersion & DefaultsContributor {
   androidLibrary {
+    /// The library's dependencies; use `api` for types that appear in its
+    /// public signatures.
     dependencies: AndroidLibraryDependencies?
+    /// Keep-rule files packaged into the AAR and applied when a CONSUMING
+    /// application minifies — how a library protects its own entry points
+    /// from R8, e.g. ["consumer-rules.pro"].
     consumerProguardFiles: [String]?
+    /// Generates the `BuildConfig` class. Off by default: most libraries
+    /// don't need it, and skipping it speeds up builds.
     buildConfig: Bool?                // convention false (AGP default)
   }
 }
 
-/// An application implemented for Android devices.
+/// An application implemented for Android devices, packaged as an APK.
 template AndroidApplication with AndroidSoftware & HasGroupAndVersion & DefaultsContributor {
   androidApplication {
+    /// The application's dependencies.
     dependencies: AndroidDependencies?
+    /// The application's identity on devices and in stores, e.g.
+    /// "org.example.todo". Independent of `namespace` (the code package):
+    /// changing it later effectively publishes a different app.
     applicationId: String?
+    /// The user-visible version string, e.g. "2.5.0".
     versionName: String?
+    /// The monotonically increasing integer stores and devices compare to
+    /// decide whether an APK is an upgrade. Bump it for every release.
     versionCode: Int?
+    /// Typed binding classes for XML layouts.
     viewBinding: ViewBinding?
+    /// Layout-expression data binding.
     dataBinding: DataBinding?
   }
 }
@@ -161,15 +294,26 @@ template AndroidApplication with AndroidSoftware & HasGroupAndVersion & Defaults
 /// com.android.test supports only the basic dependency scopes.
 template AndroidTest with HasGroupAndVersion & DefaultsContributor {
   androidTest {
+    /// The Kotlin/Java package of this test module's generated classes.
     namespace: String?
+    /// The Android API level compiled against, e.g. `36`.
     compileSdk: Int?
-    minSdk: Int?
+    /// The lowest API level the test APK supports.
+    minSdk: Int?                           // convention 21
+    /// The API level the tests are targeted at.
     targetSdk: Int?
+    /// The JDK used for compilation. Required; unlike the other android
+    /// templates this is a block-local property, so an `AndroidSoftware`
+    /// settings default does not reach it — set it here.
     jdkVersion: Int
+    /// Generates the `BuildConfig` class for the test sources.
     buildConfig: Bool?
+    /// Dependencies of the test APK — the instrumented tests are this
+    /// module's MAIN sources (`src/main`), not a `src/androidTest` tree.
     dependencies: BasicDependencies?
+    /// Test execution options.
     testOptions: TestOptions?
-    /// The project this module's instrumented tests run against.
+    /// The project this module's instrumented tests run against, e.g. ":app".
     targetProjectPath: String
   }
 }

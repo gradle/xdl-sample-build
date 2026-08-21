@@ -7,20 +7,37 @@ import xdcl.gradle.bootstrap
 
 // ── multi-target ──────────────────────────────────────────────────────────────
 
-/// One entry per Java version a component is built for; per-target dependencies
-/// and testing are both wired by the reactions.
+/// Configuration for one Java version a multi-target component is built for.
+/// The version itself is the map key on `targets`.
 record JvmTarget {
+  /// Dependencies for this version only, layered on top of the component's
+  /// common dependencies — e.g. a backport library that only the older
+  /// target needs, or an api that differs per version.
   dependencies: LibraryDependencies?
+  /// Test suites for this version. Each declared suite `<name>` becomes a
+  /// suite task `<name>Java<version>` (e.g. `testJava21`) whose sources live
+  /// in `src/<name>Java<version>/java`, sees the target's and the common
+  /// classes, and runs on this version's toolchain as part of `check`.
   testing: Testing?
 }
 
 // ── traits ────────────────────────────────────────────────────────────────────
 
-/// Marker every JVM component carries.
+/// Marker every JVM component carries; the attachment point for opt-in
+/// component features such as the `checkstyle` extension.
 trait JvmComponent {}
 
-/// A component built for multiple Java versions, keyed by version.
+/// A component built for multiple Java versions from one shared codebase.
 trait HasJavaTargets {
+  /// The Java versions to build for, each with optional per-version
+  /// configuration. Shared code lives in `src/common/java` and is compiled
+  /// once per target; per-version code lives in `src/java<version>/java`.
+  /// The component's toolchain is the minimum declared version.
+  ///
+  ///     targets [
+  ///       17: {},
+  ///       21: { dependencies { implementation [...] } }
+  ///     ]
   targets: [Int: JvmTarget]
 }
 
@@ -40,14 +57,16 @@ template JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
   javaApplication {}
 }
 
-/// A library that runs on the JVM, implemented using one or more versions of Java.
+/// A library built for multiple Java versions from one shared codebase
+/// (`src/common/java`), published as one component with a variant per version.
 template JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
     & HasGroupAndVersion
     & DefaultsContributor {
   jvmLibrary {}
 }
 
-/// An application that runs on the JVM, implemented using one or more versions of Java.
+/// An application built for multiple Java versions from one shared codebase
+/// (`src/common/java`).
 template JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
     & HasGroupAndVersion
     & HasApplicationDependencies & DefaultsContributor {
@@ -56,12 +75,22 @@ template JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
 
 // ── checkstyle as an opt-in feature on any JVM component ─────────────────────
 
-/// Checkstyle checks for the component's sourcesets. Paths are resolved against
-/// the settings directory.
+/// Checkstyle checks for the component's sourcesets, run as part of `check`.
+/// Activating the block with all defaults expects the shared configuration at
+/// `config/checkstyle.xml` next to the settings file.
 extension Checkstyle for JvmComponent {
   checkstyle {
+    /// The Checkstyle tool version to run. When omitted, the version bundled
+    /// as the Gradle checkstyle plugin's default is used.
     checkstyleVersion: String?
+    /// Directory holding the Checkstyle configuration, resolved against the
+    /// settings directory so one shared config serves every project. Defaults
+    /// to "config". Also sets `${config_loc}` for suppressions files
+    /// referenced from the main configuration.
     configDirectory: String?
+    /// The rules file, resolved against the settings directory. Defaults to
+    /// `checkstyle.xml` inside `configDirectory` — set this only when the
+    /// file has a different name or lives outside that directory.
     configFile: String?
   }
 }
