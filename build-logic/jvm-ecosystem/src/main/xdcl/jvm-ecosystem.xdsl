@@ -46,14 +46,14 @@ trait HasJavaTargets {
 /// A library implemented using a single version of Java.
 template JavaLibrary with JvmComponent & HasJavaTarget & HasLibraryDependencies
     & HasGroupAndVersion
-    & HasTesting & DefaultsContributor {
+    & HasTesting & Defaults {
   javaLibrary {}
 }
 
 /// An application implemented using a single version of Java.
 template JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
     & HasGroupAndVersion
-    & HasApplicationDependencies & HasTesting & DefaultsContributor {
+    & HasApplicationDependencies & HasTesting & Defaults {
   javaApplication {}
 }
 
@@ -61,7 +61,7 @@ template JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
 /// (`src/common/java`), published as one component with a variant per version.
 template JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
     & HasGroupAndVersion
-    & DefaultsContributor {
+    & Defaults {
   jvmLibrary {}
 }
 
@@ -69,7 +69,7 @@ template JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
 /// (`src/common/java`).
 template JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
     & HasGroupAndVersion
-    & HasApplicationDependencies & DefaultsContributor {
+    & HasApplicationDependencies & Defaults {
   jvmApplication {}
 }
 
