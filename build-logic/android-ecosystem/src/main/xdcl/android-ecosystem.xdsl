@@ -279,7 +279,7 @@ trait AndroidSoftware {
 // ── templates ─────────────────────────────────────────────────────────────────
 
 /// A library implemented for Android devices, packaged as an AAR.
-template AndroidLibrary with AndroidSoftware & HasGroupAndVersion & DefaultsContributor {
+template AndroidLibrary with AndroidSoftware & HasGroupAndVersion & Defaults {
   androidLibrary {
     /// The library's dependencies; use `api` for types that appear in its
     /// public signatures.
@@ -295,7 +295,7 @@ template AndroidLibrary with AndroidSoftware & HasGroupAndVersion & DefaultsCont
 }
 
 /// An application implemented for Android devices, packaged as an APK.
-template AndroidApplication with AndroidSoftware & HasGroupAndVersion & DefaultsContributor {
+template AndroidApplication with AndroidSoftware & HasGroupAndVersion & Defaults {
   androidApplication {
     /// The application's dependencies.
     dependencies: AndroidDependencies?
@@ -317,7 +317,7 @@ template AndroidApplication with AndroidSoftware & HasGroupAndVersion & Defaults
 
 /// A standalone instrumented-test module — deliberately NOT AndroidSoftware;
 /// com.android.test supports only the basic dependency scopes.
-template AndroidTest with HasGroupAndVersion & DefaultsContributor {
+template AndroidTest with HasGroupAndVersion & Defaults {
   androidTest {
     /// The Kotlin/Java package of this test module's generated classes.
     namespace: String?
