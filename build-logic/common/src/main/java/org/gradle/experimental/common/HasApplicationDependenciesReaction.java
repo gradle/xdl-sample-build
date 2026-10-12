@@ -13,9 +13,10 @@ public class HasApplicationDependenciesReaction implements Reaction<HasApplicati
 
     @Override
     public void on(HasApplicationDependencies data, Project context, ReactionScope scope) {
-        data.dependencies().ifPresent(dependencies -> {
+        BasicDependencies dependencies = data.dependencies().getOrNull();
+        if (dependencies != null) {
             JvmSupport.requirePlugin(context, "java", "HasApplicationDependencies");
             JvmSupport.linkMainDependencies(context, dependencies);
-        });
+        }
     }
 }

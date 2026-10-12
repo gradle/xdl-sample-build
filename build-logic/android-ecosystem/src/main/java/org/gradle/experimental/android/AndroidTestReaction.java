@@ -5,6 +5,7 @@ import org.gradle.api.JavaVersion;
 import org.gradle.api.Project;
 import org.gradle.api.xdcl.Reaction;
 import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.experimental.common.BasicDependencies;
 import org.gradle.experimental.common.JvmSupport;
 
 import java.util.List;
@@ -41,18 +42,20 @@ public class AndroidTestReaction implements Reaction<AndroidTest, Project> {
         android.getCompileOptions().setSourceCompatibility(JavaVersion.toVersion(jdkVersion));
         android.getCompileOptions().setTargetCompatibility(JavaVersion.toVersion(jdkVersion));
 
-        data.testOptions().ifPresent(options -> {
+        TestOptions options = data.testOptions().getOrNull();
+        if (options != null) {
             android.getTestOptions().getUnitTests()
                     .setIncludeAndroidResources(options.includeAndroidResources().getOrElse(false));
             android.getTestOptions().getUnitTests()
                     .setReturnDefaultValues(options.returnDefaultValues().getOrElse(false));
-        });
+        }
 
-        data.dependencies().ifPresent(dependencies -> {
+        BasicDependencies dependencies = data.dependencies().getOrNull();
+        if (dependencies != null) {
             JvmSupport.addDependencies(context, "implementation", dependencies.implementation().getOrElse(List.of()));
             JvmSupport.addDependencies(context, "compileOnly", dependencies.compileOnly().getOrElse(List.of()));
             JvmSupport.addDependencies(context, "runtimeOnly", dependencies.runtimeOnly().getOrElse(List.of()));
-        });
+        }
 
         Boolean buildConfig = data.buildConfig().getOrNull();
         if (buildConfig != null) {

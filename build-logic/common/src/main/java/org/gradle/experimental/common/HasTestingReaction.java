@@ -12,9 +12,10 @@ public class HasTestingReaction implements Reaction<HasTesting, Project> {
 
     @Override
     public void on(HasTesting data, Project context, ReactionScope scope) {
-        data.testing().ifPresent(testing -> {
+        Testing testing = data.testing().getOrNull();
+        if (testing != null) {
             JvmSupport.requirePlugin(context, "java", "HasTesting");
             JvmSupport.linkTestSuites(context, testing);
-        });
+        }
     }
 }

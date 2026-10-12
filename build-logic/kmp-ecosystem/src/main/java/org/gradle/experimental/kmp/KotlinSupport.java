@@ -3,6 +3,7 @@ package org.gradle.experimental.kmp;
 import org.gradle.api.Project;
 import org.gradle.api.file.ConfigurableFileCollection;
 import org.gradle.api.file.Directory;
+import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.experimental.common.BasicDependencies;
 import org.gradle.experimental.common.JvmSupport;
@@ -17,7 +18,6 @@ import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Shared linking logic for the KMP reactions. All wiring is eager: reactions run
@@ -71,19 +71,23 @@ final class KotlinSupport {
      */
     static void linkJvmTesting(Project project, KotlinMultiplatformExtension kotlin,
                                KotlinJvmTarget target, KmpJvmTesting testing) {
-        testing.dependencies().ifPresent(dependencies ->
-                linkSourceSetDependencies(project, kotlin.getSourceSets().getByName("jvmTest"), dependencies));
+        BasicDependencies dependencies = testing.dependencies().getOrNull();
+        if (dependencies != null) {
+            linkSourceSetDependencies(project, kotlin.getSourceSets().getByName("jvmTest"), dependencies);
+        }
 
         if (project.getTasks().getNames().contains("jvmTest")) {
             project.getTasks().named("jvmTest", KotlinJvmTest.class)
                     .configure(KotlinJvmTest::useJUnitPlatform);
         }
 
-        for (Map.Entry<String, Optional<KmpTestSuite>> entry : Map.of(
+        for (Map.Entry<String, Provider<KmpTestSuite>> entry : Map.of(
                 "unitTest", testing.unitTest(),
                 "functionalTest", testing.functionalTest()).entrySet()) {
-            entry.getValue().ifPresent(declared ->
-                    createTestSuite(project, target, entry.getKey(), declared));
+            KmpTestSuite declared = entry.getValue().getOrNull();
+            if (declared != null) {
+                createTestSuite(project, target, entry.getKey(), declared);
+            }
         }
     }
 
@@ -101,8 +105,10 @@ final class KotlinSupport {
                 .create("suite" + capitalized + "Compilation", compilation -> {
                     compilation.associateWith(target.getCompilations().getByName("test"));
                     compilation.getDefaultSourceSet().getKotlin().srcDir(sourceRoot);
-                    declared.dependencies().ifPresent(dependencies ->
-                            linkSourceSetDependencies(project, compilation.getDefaultSourceSet(), dependencies));
+                    BasicDependencies dependencies = declared.dependencies().getOrNull();
+                    if (dependencies != null) {
+                        linkSourceSetDependencies(project, compilation.getDefaultSourceSet(), dependencies);
+                    }
                 });
 
         TaskProvider<KotlinJvmTest> suiteTask = project.getTasks()

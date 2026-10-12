@@ -3,6 +3,7 @@ package org.gradle.experimental.kmp;
 import org.gradle.api.Project;
 import org.gradle.api.xdcl.Reaction;
 import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.experimental.common.LibraryDependencies;
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension;
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl;
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget;
@@ -22,39 +23,52 @@ public class KotlinLibraryReaction implements Reaction<KotlinLibrary, Project> {
                 context.getExtensions().getByType(KotlinMultiplatformExtension.class);
 
         // Common dependencies -> commonMain source set.
-        data.dependencies().ifPresent(dependencies ->
-                KotlinSupport.linkSourceSetDependencies(context,
-                        kotlin.getSourceSets().getByName("commonMain"), dependencies));
+        LibraryDependencies commonDependencies = data.dependencies().getOrNull();
+        if (commonDependencies != null) {
+            KotlinSupport.linkSourceSetDependencies(context,
+                    kotlin.getSourceSets().getByName("commonMain"), commonDependencies);
+        }
 
         KmpLibraryTargets targets = data.targets();
 
-        targets.jvm().ifPresent(declared -> {
+        KmpLibraryJvmTarget jvm = targets.jvm().getOrNull();
+        if (jvm != null) {
             KotlinJvmTarget target = kotlin.jvm("jvm");
-            declared.dependencies().ifPresent(dependencies ->
-                    KotlinSupport.linkSourceSetDependencies(context,
-                            KotlinSupport.mainSourceSet(target), dependencies));
-            Integer jdkVersion = declared.jdkVersion().getOrNull();
+            LibraryDependencies dependencies = jvm.dependencies().getOrNull();
+            if (dependencies != null) {
+                KotlinSupport.linkSourceSetDependencies(context,
+                        KotlinSupport.mainSourceSet(target), dependencies);
+            }
+            Integer jdkVersion = jvm.jdkVersion().getOrNull();
             if (jdkVersion != null) {
                 KotlinSupport.configureJvmTarget(target, jdkVersion);
             }
-            declared.testing().ifPresent(testing ->
-                    KotlinSupport.linkJvmTesting(context, kotlin, target, testing));
-        });
+            KmpJvmTesting testing = jvm.testing().getOrNull();
+            if (testing != null) {
+                KotlinSupport.linkJvmTesting(context, kotlin, target, testing);
+            }
+        }
 
-        targets.nodeJs().ifPresent(declared -> {
+        KmpLibraryNodeJsTarget nodeJs = targets.nodeJs().getOrNull();
+        if (nodeJs != null) {
             KotlinJsTargetDsl target = kotlin.js("nodeJs");
             target.nodejs();
-            declared.dependencies().ifPresent(dependencies ->
-                    KotlinSupport.linkSourceSetDependencies(context,
-                            KotlinSupport.mainSourceSet(target), dependencies));
-        });
+            LibraryDependencies dependencies = nodeJs.dependencies().getOrNull();
+            if (dependencies != null) {
+                KotlinSupport.linkSourceSetDependencies(context,
+                        KotlinSupport.mainSourceSet(target), dependencies);
+            }
+        }
 
-        targets.macOsArm64().ifPresent(declared -> {
+        KmpLibraryNativeTarget macOsArm64 = targets.macOsArm64().getOrNull();
+        if (macOsArm64 != null) {
             KotlinNativeTarget target = kotlin.macosArm64("macOsArm64");
-            declared.dependencies().ifPresent(dependencies ->
-                    KotlinSupport.linkSourceSetDependencies(context,
-                            KotlinSupport.mainSourceSet(target), dependencies));
-        });
+            LibraryDependencies dependencies = macOsArm64.dependencies().getOrNull();
+            if (dependencies != null) {
+                KotlinSupport.linkSourceSetDependencies(context,
+                        KotlinSupport.mainSourceSet(target), dependencies);
+            }
+        }
 
         KotlinSupport.disableJvmRun(context);
     }

@@ -21,7 +21,8 @@ public class AndroidLibraryReaction implements Reaction<AndroidLibrary, Project>
 
         LibraryExtension android = context.getExtensions().getByType(LibraryExtension.class);
 
-        data.dependencies().ifPresent(dependencies -> {
+        AndroidLibraryDependencies dependencies = data.dependencies().getOrNull();
+        if (dependencies != null) {
             JvmSupport.addDependencies(context, "api", dependencies.api().getOrElse(List.of()));
             JvmSupport.addDependencies(context, "implementation", dependencies.implementation().getOrElse(List.of()));
             JvmSupport.addDependencies(context, "compileOnly", dependencies.compileOnly().getOrElse(List.of()));
@@ -29,7 +30,7 @@ public class AndroidLibraryReaction implements Reaction<AndroidLibrary, Project>
             AndroidSupport.linkLintDependencies(context,
                     dependencies.lintChecks().getOrElse(List.of()),
                     dependencies.lintPublish().getOrElse(List.of()));
-        });
+        }
 
         for (String path : data.consumerProguardFiles().getOrElse(List.of())) {
             android.getDefaultConfig().consumerProguardFile(path);

@@ -48,10 +48,10 @@ public final class JvmSupport {
     public static void addDependencies(Project project, String configurationName, List<DependencyDeclaration> declarations) {
         for (DependencyDeclaration declaration : declarations) {
             if (declaration instanceof DependencyDeclaration.StringValue module) {
-                project.getDependencies().add(configurationName, module.value().get());
+                project.getDependencies().add(configurationName, module.value());
             } else if (declaration instanceof DependencyDeclaration.SymbolValue sibling) {
                 project.getDependencies().add(configurationName,
-                        project.getDependencies().project(Map.of("path", ":" + sibling.value().get())));
+                        project.getDependencies().project(Map.of("path", ":" + sibling.value())));
             } else if (declaration instanceof ProjectDependencyDeclaration path) {
                 project.getDependencies().add(configurationName,
                         project.getDependencies().project(Map.of("path", path.project().get())));
@@ -106,13 +106,14 @@ public final class JvmSupport {
         } else {
             suite.useJUnitJupiter();
         }
-        declared.dependencies().ifPresent(dependencies -> {
+        BasicDependencies dependencies = declared.dependencies().getOrNull();
+        if (dependencies != null) {
             addDependencies(project, suite.getSources().getImplementationConfigurationName(),
                     dependencies.implementation().getOrElse(List.of()));
             addDependencies(project, suite.getSources().getCompileOnlyConfigurationName(),
                     dependencies.compileOnly().getOrElse(List.of()));
             addDependencies(project, suite.getSources().getRuntimeOnlyConfigurationName(),
                     dependencies.runtimeOnly().getOrElse(List.of()));
-        });
+        }
     }
 }

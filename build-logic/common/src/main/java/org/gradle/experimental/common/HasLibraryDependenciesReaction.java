@@ -12,9 +12,10 @@ public class HasLibraryDependenciesReaction implements Reaction<HasLibraryDepend
 
     @Override
     public void on(HasLibraryDependencies data, Project context, ReactionScope scope) {
-        data.dependencies().ifPresent(dependencies -> {
+        LibraryDependencies dependencies = data.dependencies().getOrNull();
+        if (dependencies != null) {
             JvmSupport.requirePlugin(context, "java-library", "HasLibraryDependencies");
             JvmSupport.linkMainDependencies(context, dependencies);
-        });
+        }
     }
 }

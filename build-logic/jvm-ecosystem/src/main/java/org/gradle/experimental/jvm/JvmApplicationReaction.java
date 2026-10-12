@@ -6,6 +6,8 @@ import org.gradle.api.tasks.SourceSet;
 import org.gradle.api.xdcl.Reaction;
 import org.gradle.api.xdcl.ReactionScope;
 import org.gradle.experimental.common.JvmSupport;
+import org.gradle.experimental.common.LibraryDependencies;
+import org.gradle.experimental.common.Testing;
 
 import java.util.Map;
 
@@ -31,10 +33,14 @@ public class JvmApplicationReaction implements Reaction<JvmApplication, Project>
 
         targets.forEach((version, target) -> {
             SourceSet sourceSet = MultiTargetSupport.createTargetSourceSet(context, version, commonSources);
-            target.dependencies().ifPresent(dependencies ->
-                    MultiTargetSupport.linkSourceSetDependencies(context, sourceSet, dependencies));
-            target.testing().ifPresent(testing ->
-                    MultiTargetSupport.linkTargetTesting(context, version, sourceSet, testing));
+            LibraryDependencies dependencies = target.dependencies().getOrNull();
+            if (dependencies != null) {
+                MultiTargetSupport.linkSourceSetDependencies(context, sourceSet, dependencies);
+            }
+            Testing testing = target.testing().getOrNull();
+            if (testing != null) {
+                MultiTargetSupport.linkTargetTesting(context, version, sourceSet, testing);
+            }
         });
     }
 }

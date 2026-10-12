@@ -21,14 +21,15 @@ public class AndroidApplicationReaction implements Reaction<AndroidApplication, 
 
         ApplicationExtension android = context.getExtensions().getByType(ApplicationExtension.class);
 
-        data.dependencies().ifPresent(dependencies -> {
+        AndroidDependencies dependencies = data.dependencies().getOrNull();
+        if (dependencies != null) {
             JvmSupport.addDependencies(context, "implementation", dependencies.implementation().getOrElse(List.of()));
             JvmSupport.addDependencies(context, "compileOnly", dependencies.compileOnly().getOrElse(List.of()));
             JvmSupport.addDependencies(context, "runtimeOnly", dependencies.runtimeOnly().getOrElse(List.of()));
             AndroidSupport.linkLintDependencies(context,
                     dependencies.lintChecks().getOrElse(List.of()),
                     dependencies.lintPublish().getOrElse(List.of()));
-        });
+        }
 
         String applicationId = data.applicationId().getOrNull();
         if (applicationId != null) {
@@ -47,9 +48,13 @@ public class AndroidApplicationReaction implements Reaction<AndroidApplication, 
             android.getDefaultConfig().setTargetSdk(targetSdk);
         }
 
-        data.viewBinding().ifPresent(viewBinding ->
-                android.getBuildFeatures().setViewBinding(viewBinding.enabled().getOrElse(false)));
-        data.dataBinding().ifPresent(dataBinding ->
-                android.getBuildFeatures().setDataBinding(dataBinding.enabled().getOrElse(false)));
+        ViewBinding viewBinding = data.viewBinding().getOrNull();
+        if (viewBinding != null) {
+            android.getBuildFeatures().setViewBinding(viewBinding.enabled().getOrElse(false));
+        }
+        DataBinding dataBinding = data.dataBinding().getOrNull();
+        if (dataBinding != null) {
+            android.getBuildFeatures().setDataBinding(dataBinding.enabled().getOrElse(false));
+        }
     }
 }

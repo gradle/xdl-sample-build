@@ -4,6 +4,7 @@ import kotlin.Unit;
 import org.gradle.api.Project;
 import org.gradle.api.xdcl.Reaction;
 import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.experimental.common.BasicDependencies;
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension;
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl;
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget;
@@ -27,23 +28,28 @@ public class KotlinApplicationReaction implements Reaction<KotlinApplication, Pr
                 context.getExtensions().getByType(KotlinMultiplatformExtension.class);
 
         // Common dependencies -> commonMain source set.
-        data.dependencies().ifPresent(dependencies ->
-                KotlinSupport.linkSourceSetDependencies(context,
-                        kotlin.getSourceSets().getByName("commonMain"), dependencies));
+        BasicDependencies commonDependencies = data.dependencies().getOrNull();
+        if (commonDependencies != null) {
+            KotlinSupport.linkSourceSetDependencies(context,
+                    kotlin.getSourceSets().getByName("commonMain"), commonDependencies);
+        }
 
         KmpApplicationTargets targets = data.targets();
         List<Object> runTasks = new ArrayList<>();
 
-        targets.jvm().ifPresent(declared -> {
+        KmpApplicationJvmTarget jvm = targets.jvm().getOrNull();
+        if (jvm != null) {
             KotlinJvmTarget target = kotlin.jvm("jvm");
-            declared.dependencies().ifPresent(dependencies ->
-                    KotlinSupport.linkSourceSetDependencies(context,
-                            KotlinSupport.mainSourceSet(target), dependencies));
-            Integer jdkVersion = declared.jdkVersion().getOrNull();
+            BasicDependencies dependencies = jvm.dependencies().getOrNull();
+            if (dependencies != null) {
+                KotlinSupport.linkSourceSetDependencies(context,
+                        KotlinSupport.mainSourceSet(target), dependencies);
+            }
+            Integer jdkVersion = jvm.jdkVersion().getOrNull();
             if (jdkVersion != null) {
                 KotlinSupport.configureJvmTarget(target, jdkVersion);
             }
-            String mainClass = declared.mainClass().getOrNull();
+            String mainClass = jvm.mainClass().getOrNull();
             if (mainClass != null) {
                 target.mainRun(run -> {
                     run.getMainClass().set(mainClass);
@@ -51,28 +57,36 @@ public class KotlinApplicationReaction implements Reaction<KotlinApplication, Pr
                 });
                 runTasks.add("jvmRun"); // registered by KGP when mainRun is used
             }
-            declared.testing().ifPresent(testing ->
-                    KotlinSupport.linkJvmTesting(context, kotlin, target, testing));
-        });
+            KmpJvmTesting testing = jvm.testing().getOrNull();
+            if (testing != null) {
+                KotlinSupport.linkJvmTesting(context, kotlin, target, testing);
+            }
+        }
 
-        targets.nodeJs().ifPresent(declared -> {
+        KmpApplicationNodeJsTarget nodeJs = targets.nodeJs().getOrNull();
+        if (nodeJs != null) {
             KotlinJsTargetDsl target = kotlin.js("nodeJs");
             target.nodejs();
-            declared.dependencies().ifPresent(dependencies ->
-                    KotlinSupport.linkSourceSetDependencies(context,
-                            KotlinSupport.mainSourceSet(target), dependencies));
-        });
+            BasicDependencies dependencies = nodeJs.dependencies().getOrNull();
+            if (dependencies != null) {
+                KotlinSupport.linkSourceSetDependencies(context,
+                        KotlinSupport.mainSourceSet(target), dependencies);
+            }
+        }
 
-        targets.macOsArm64().ifPresent(declared -> {
+        KmpApplicationNativeTarget macOsArm64 = targets.macOsArm64().getOrNull();
+        if (macOsArm64 != null) {
             KotlinNativeTarget target = kotlin.macosArm64("macOsArm64");
-            declared.dependencies().ifPresent(dependencies ->
-                    KotlinSupport.linkSourceSetDependencies(context,
-                            KotlinSupport.mainSourceSet(target), dependencies));
+            BasicDependencies dependencies = macOsArm64.dependencies().getOrNull();
+            if (dependencies != null) {
+                KotlinSupport.linkSourceSetDependencies(context,
+                        KotlinSupport.mainSourceSet(target), dependencies);
+            }
             target.getBinaries().executable(executable ->
-                    executable.entryPoint(declared.entryPoint().get()));
+                    executable.entryPoint(macOsArm64.entryPoint().get()));
             // KGP's conventional run task for the debug executable of this target.
             runTasks.add("runDebugExecutableMacOsArm64");
-        });
+        }
 
         if (!runTasks.isEmpty()) {
             context.getTasks().register("runAll", task -> {
