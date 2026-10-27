@@ -2,8 +2,8 @@ package org.gradle.experimental.kmp;
 
 import kotlin.Unit;
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 import org.gradle.experimental.common.BasicDependencies;
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension;
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl;
@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reacts to the {@code kotlinApplication} template: applies the official Kotlin
+ * Reacts to the {@code kotlinApplication} root: applies the official Kotlin
  * Multiplatform plugin, creates the declared targets, wires dependencies and the
  * run entry points, and registers the aggregate {@code runAll} task. All wiring
  * is eager.

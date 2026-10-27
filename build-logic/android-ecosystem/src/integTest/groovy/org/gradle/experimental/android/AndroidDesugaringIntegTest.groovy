@@ -8,7 +8,7 @@ class AndroidDesugaringIntegTest extends AbstractAndroidEcosystemTest {
         given:
         writeAndroidDefaultSettings(["lib"])
         // jdkVersion 17 > 8 -> desugaring auto-enables by convention; no block needed.
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36

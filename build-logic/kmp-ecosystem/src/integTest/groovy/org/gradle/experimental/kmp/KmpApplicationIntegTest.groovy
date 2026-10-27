@@ -12,7 +12,7 @@ class KmpApplicationIntegTest extends AbstractEcosystemTest {
     def "jvmRun executes the main class"() {
         given:
         writeSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             kotlinApplication {
               targets {
                 jvm {
@@ -39,7 +39,7 @@ class KmpApplicationIntegTest extends AbstractEcosystemTest {
     def "runAll aggregates the available run tasks"() {
         given:
         writeSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             kotlinApplication {
               targets {
                 jvm {
@@ -66,7 +66,7 @@ class KmpApplicationIntegTest extends AbstractEcosystemTest {
     def "native target registers an executable with the entry point"() {
         given:
         writeSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             kotlinApplication {
               targets {
                 jvm {

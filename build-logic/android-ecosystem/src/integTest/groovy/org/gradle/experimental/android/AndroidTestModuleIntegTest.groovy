@@ -7,7 +7,7 @@ class AndroidTestModuleIntegTest extends AbstractAndroidEcosystemTest {
     def "androidTest module assembles an instrumented apk against the target application"() {
         given:
         writeAndroidDefaultSettings(["app", "app-test"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36
@@ -26,7 +26,7 @@ class AndroidTestModuleIntegTest extends AbstractAndroidEcosystemTest {
                 fun value(): Int = 42
             }
             ''')
-        file("app-test/build.gradle.xdcl", '''
+        file("app-test/build.gradle.xdl", '''
             androidTest {
               namespace "org.example.app.test"
               compileSdk 36

@@ -4,10 +4,10 @@ import org.gradle.experimental.common.AbstractEcosystemTest
 
 class GroupAndVersionIntegTest extends AbstractEcosystemTest {
 
-    def "group and version reach the project for jvm templates"() {
+    def "group and version reach the project for jvm roots"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {
               group "org.example.identity"
               version "1.2.3"

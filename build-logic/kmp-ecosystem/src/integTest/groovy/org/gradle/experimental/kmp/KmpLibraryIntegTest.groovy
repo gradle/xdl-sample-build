@@ -14,7 +14,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
     def "jvm target compiles common and jvm sources"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinLibrary {
               targets {
                 jvm {
@@ -48,7 +48,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
     def "jdk version pins the jvm bytecode target"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinLibrary {
               targets {
                 jvm {
@@ -78,7 +78,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
     def "language version reaches the kotlin compilation"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinLibrary {
               languageVersion "1.9"
               targets {
@@ -106,7 +106,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
     def "node and native targets register their tasks and receive their dependencies"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinLibrary {
               targets {
                 jvm {}

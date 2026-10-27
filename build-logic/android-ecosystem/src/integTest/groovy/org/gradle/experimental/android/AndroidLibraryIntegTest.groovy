@@ -9,7 +9,7 @@ class AndroidLibraryIntegTest extends AbstractAndroidEcosystemTest {
     def "unit tests run with declared dependencies"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36
@@ -51,7 +51,7 @@ class AndroidLibraryIntegTest extends AbstractAndroidEcosystemTest {
     def "build config flag generates the class"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36
@@ -76,7 +76,7 @@ class AndroidLibraryIntegTest extends AbstractAndroidEcosystemTest {
     def "consumer proguard files reach the aar"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36
@@ -103,10 +103,10 @@ class AndroidLibraryIntegTest extends AbstractAndroidEcosystemTest {
 
     def "settings default supplies the jdk version to every project"() {
         given:
-        // jdkVersion comes ONLY from the settings-stratum default; the scripts omit it.
+        // jdkVersion comes ONLY from the settings-layer default; the scripts omit it.
         writeAndroidDefaultSettings(["lib-a", "lib-b"])
         ["lib-a", "lib-b"].each { name ->
-            file("${name}/build.gradle.xdcl", """
+            file("${name}/build.gradle.xdl", """
                 androidLibrary {
                   namespace "org.example.${name.replace('-', '')}"
                   compileSdk 36

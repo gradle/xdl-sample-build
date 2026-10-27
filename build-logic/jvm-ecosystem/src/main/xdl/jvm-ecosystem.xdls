@@ -3,7 +3,7 @@
 package org.gradle.experimental.jvm
 
 import org.gradle.experimental.common
-import xdcl.gradle.bootstrap
+import xdl.gradle.bootstrap
 
 // ── multi-target ──────────────────────────────────────────────────────────────
 
@@ -41,17 +41,17 @@ trait HasJavaTargets {
   targets: [Int: JvmTarget]
 }
 
-// ── templates ─────────────────────────────────────────────────────────────────
+// ── roots ─────────────────────────────────────────────────────────────────
 
 /// A library implemented using a single version of Java.
-template JavaLibrary with JvmComponent & HasJavaTarget & HasLibraryDependencies
+root JavaLibrary with JvmComponent & HasJavaTarget & HasLibraryDependencies
     & HasGroupAndVersion
     & HasTesting & Defaults {
   javaLibrary {}
 }
 
 /// An application implemented using a single version of Java.
-template JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
+root JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
     & HasGroupAndVersion
     & HasApplicationDependencies & HasTesting & Defaults {
   javaApplication {}
@@ -59,7 +59,7 @@ template JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
 
 /// A library built for multiple Java versions from one shared codebase
 /// (`src/common/java`), published as one component with a variant per version.
-template JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
+root JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
     & HasGroupAndVersion
     & Defaults {
   jvmLibrary {}
@@ -67,7 +67,7 @@ template JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
 
 /// An application built for multiple Java versions from one shared codebase
 /// (`src/common/java`).
-template JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
+root JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
     & HasGroupAndVersion
     & HasApplicationDependencies & Defaults {
   jvmApplication {}

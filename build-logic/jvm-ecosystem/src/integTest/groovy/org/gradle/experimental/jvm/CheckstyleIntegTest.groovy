@@ -8,7 +8,7 @@ class CheckstyleIntegTest extends AbstractEcosystemTest {
 
     def setup() {
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {
               checkstyle {}
             }

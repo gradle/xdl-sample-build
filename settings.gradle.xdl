@@ -51,7 +51,7 @@ settings {
     },
     Checkstyle { checkstyleVersion "10.21.1" }
   ]
-  prefabs [
+  presets [
     composeFeature: androidLibrary {
       compose {}
       dependencies {

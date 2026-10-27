@@ -2,10 +2,10 @@ package org.gradle.experimental.android
 
 class AndroidGroupAndVersionIntegTest extends AbstractAndroidEcosystemTest {
 
-    def "group and version reach the project for android templates"() {
+    def "group and version reach the project for android roots"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36

@@ -8,14 +8,14 @@ class DefaultsIntegTest extends AbstractEcosystemTest {
 
     def "settings defaults reach every project"() {
         given:
-        // javaVersion comes ONLY from the settings-stratum default; the scripts omit it.
+        // javaVersion comes ONLY from the settings-layer default; the scripts omit it.
         writeSettings(["lib-a", "lib-b"], '''\
               defaults [
                 HasJavaTarget { javaVersion 17 }
               ]''')
-        file("lib-a/build.gradle.xdcl", "javaLibrary {}\n")
+        file("lib-a/build.gradle.xdl", "javaLibrary {}\n")
         file("lib-a/src/main/java/org/example/A.java", "package org.example;\n\npublic class A {}\n")
-        file("lib-b/build.gradle.xdcl", "javaLibrary {}\n")
+        file("lib-b/build.gradle.xdl", "javaLibrary {}\n")
         file("lib-b/src/main/java/org/example/B.java", "package org.example;\n\npublic class B {}\n")
 
         when:
@@ -29,7 +29,7 @@ class DefaultsIntegTest extends AbstractEcosystemTest {
     def "written testing block pins the junit version"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {
               testing {
                 suites [

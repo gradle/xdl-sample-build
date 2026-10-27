@@ -1,8 +1,8 @@
 package org.gradle.experimental.android;
 
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 
 /**
  * Reacts to the {@code hilt} extension on an android component: applies KSP and

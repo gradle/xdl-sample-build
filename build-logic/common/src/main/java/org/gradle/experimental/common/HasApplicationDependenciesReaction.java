@@ -1,13 +1,13 @@
 package org.gradle.experimental.common;
 
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 
 /**
  * Maps an application component's dependencies onto the main sourceset's
  * configurations (no api). Applies no plugin itself — it reacts once the
- * template's reaction has applied one.
+ * root's reaction has applied one.
  */
 public class HasApplicationDependenciesReaction implements Reaction<HasApplicationDependencies, Project> {
 

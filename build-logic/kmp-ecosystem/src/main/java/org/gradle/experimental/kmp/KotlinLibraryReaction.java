@@ -1,8 +1,8 @@
 package org.gradle.experimental.kmp;
 
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 import org.gradle.experimental.common.LibraryDependencies;
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension;
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl;
@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget;
 import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget;
 
 /**
- * Reacts to the {@code kotlinLibrary} template: applies the official Kotlin
+ * Reacts to the {@code kotlinLibrary} root: applies the official Kotlin
  * Multiplatform plugin, creates the declared targets, and wires dependencies
  * eagerly.
  */

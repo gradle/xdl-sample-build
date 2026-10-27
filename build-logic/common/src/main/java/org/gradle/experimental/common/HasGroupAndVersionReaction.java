@@ -1,8 +1,8 @@
 package org.gradle.experimental.common;
 
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 
 /**
  * Copies the declared group/version onto the project. Needs no plugin, so there

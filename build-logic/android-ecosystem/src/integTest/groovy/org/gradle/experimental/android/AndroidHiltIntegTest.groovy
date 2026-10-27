@@ -7,7 +7,7 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
     def "hilt annotated application compiles through ksp"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36
@@ -31,7 +31,7 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
     def "disabling the aggregating task falls back to classpath aggregation"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36

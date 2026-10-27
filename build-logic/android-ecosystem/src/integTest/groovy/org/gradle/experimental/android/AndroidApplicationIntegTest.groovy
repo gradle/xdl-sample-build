@@ -7,7 +7,7 @@ class AndroidApplicationIntegTest extends AbstractAndroidEcosystemTest {
     def "debug apk assembles with application identity"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36
@@ -44,7 +44,7 @@ class AndroidApplicationIntegTest extends AbstractAndroidEcosystemTest {
     def "release build runs R8 when minify is enabled with proguard files"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36
@@ -85,7 +85,7 @@ class AndroidApplicationIntegTest extends AbstractAndroidEcosystemTest {
     def "view binding generates binding classes"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36

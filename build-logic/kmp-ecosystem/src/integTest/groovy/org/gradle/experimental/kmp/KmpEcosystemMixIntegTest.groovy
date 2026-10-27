@@ -18,7 +18,7 @@ class KmpEcosystemMixIntegTest extends AbstractEcosystemTest {
     def "applying both ecosystem plugins configures a java and a kotlin project side by side"() {
         given:
         writeDefaultSettings(["java-lib", "kotlin-lib"])
-        file("java-lib/build.gradle.xdcl", '''
+        file("java-lib/build.gradle.xdl", '''
             javaLibrary {
               dependencies {
                 api ["org.apache.commons:commons-lang3:3.14.0"]
@@ -34,7 +34,7 @@ class KmpEcosystemMixIntegTest extends AbstractEcosystemTest {
                 }
             }
             ''')
-        file("kotlin-lib/build.gradle.xdcl", '''
+        file("kotlin-lib/build.gradle.xdl", '''
             kotlinJvmLibrary {
               dependencies {
                 implementation [{ project ":java-lib" }]

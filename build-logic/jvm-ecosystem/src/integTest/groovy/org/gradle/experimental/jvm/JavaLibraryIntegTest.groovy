@@ -10,7 +10,7 @@ class JavaLibraryIntegTest extends AbstractEcosystemTest {
         given:
         // No testing block anywhere — the unconditional ecosystem convention supplies junit.
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {}
             ''')
         file("lib/src/main/java/org/example/Thing.java", '''
@@ -46,7 +46,7 @@ class JavaLibraryIntegTest extends AbstractEcosystemTest {
     def "java version in script overrides settings default and selects toolchain"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {
               javaVersion 21
             }
@@ -75,19 +75,19 @@ class JavaLibraryIntegTest extends AbstractEcosystemTest {
     def "api dependencies are visible to consumers and implementation is not"() {
         given:
         writeDefaultSettings(["core", "util", "lib", "consumer"])
-        file("core/build.gradle.xdcl", "javaLibrary {}\n")
+        file("core/build.gradle.xdl", "javaLibrary {}\n")
         file("core/src/main/java/org/example/core/Core.java", '''
             package org.example.core;
 
             public class Core {}
             ''')
-        file("util/build.gradle.xdcl", "javaLibrary {}\n")
+        file("util/build.gradle.xdl", "javaLibrary {}\n")
         file("util/src/main/java/org/example/util/Util.java", '''
             package org.example.util;
 
             public class Util {}
             ''')
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {
               dependencies {
                 api [:core]
@@ -111,7 +111,7 @@ class JavaLibraryIntegTest extends AbstractEcosystemTest {
                 }
             }
             ''')
-        file("consumer/build.gradle.xdcl", '''
+        file("consumer/build.gradle.xdl", '''
             javaLibrary {
               dependencies {
                 implementation [:lib]

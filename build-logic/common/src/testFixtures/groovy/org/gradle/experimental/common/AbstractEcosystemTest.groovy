@@ -9,8 +9,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * Base fixture for TestKit specs. Scaffolds an xdcl consumer build that resolves
- * the plugin under test as an included build, and runs it with the xdcl-enabled
+ * Base fixture for TestKit specs. Scaffolds an xdl consumer build that resolves
+ * the plugin under test as an included build, and runs it with the xdl-enabled
  * distribution executing this test.
  */
 abstract class AbstractEcosystemTest extends Specification {
@@ -24,7 +24,7 @@ abstract class AbstractEcosystemTest extends Specification {
     }
 
     /**
-     * Repository notations (xdcl syntax) for dependencyResolutionManagement.
+     * Repository notations (xdl syntax) for dependencyResolutionManagement.
      * Override per ecosystem (e.g. android adds Google's maven as a URL string —
      * the settings schema has no :google symbol).
      */
@@ -42,8 +42,8 @@ abstract class AbstractEcosystemTest extends Specification {
     }
 
     /**
-     * Writes settings.gradle.xdcl applying the plugin(s). Since javaVersion is strictly
-     * required, a settings-stratum default supplies it build-wide.
+     * Writes settings.gradle.xdl applying the plugin(s). Since javaVersion is strictly
+     * required, a settings-layer default supplies it build-wide.
      */
     void writeSettings(List<String> includes, String defaults = null) {
         def sb = new StringBuilder()
@@ -66,7 +66,7 @@ abstract class AbstractEcosystemTest extends Specification {
             sb << defaults << '\n'
         }
         sb << '}\n'
-        file('settings.gradle.xdcl', sb.toString())
+        file('settings.gradle.xdl', sb.toString())
     }
 
     /** The default settings: javaVersion 17 supplied via settings defaults. */
@@ -91,13 +91,13 @@ abstract class AbstractEcosystemTest extends Specification {
 
     private GradleRunner runner(String... arguments) {
         GradleRunner.create()
-                .withGradleInstallation(new File(System.getProperty('xdcl.gradle.home')))
+                .withGradleInstallation(new File(System.getProperty('xdl.gradle.home')))
                 .withProjectDir(projectDir.toFile())
                 .withArguments(arguments)
                 .forwardOutput()
     }
 
     private static String pluginBuildDir() {
-        System.getProperty('xdcl.plugin.build.dir')
+        System.getProperty('xdl.plugin.build.dir')
     }
 }

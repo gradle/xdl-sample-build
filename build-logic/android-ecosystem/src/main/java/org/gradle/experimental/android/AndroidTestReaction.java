@@ -3,15 +3,15 @@ package org.gradle.experimental.android;
 import com.android.build.api.dsl.TestExtension;
 import org.gradle.api.JavaVersion;
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 import org.gradle.experimental.common.BasicDependencies;
 import org.gradle.experimental.common.JvmSupport;
 
 import java.util.List;
 
 /**
- * Reacts to the {@code androidTest} template: applies the official Android test
+ * Reacts to the {@code androidTest} root: applies the official Android test
  * plugin and wires the module surface eagerly.
  */
 public class AndroidTestReaction implements Reaction<AndroidTest, Project> {

@@ -1,9 +1,9 @@
 # Acme Store
 
-A demo Gradle build showing the experimental XDCL ecosystem plugins in
+A demo Gradle build showing the experimental XDL ecosystem plugins in
 [`build-logic/`](build-logic/) configuring a realistic multi-platform product.
-Every project in the build is declared entirely in XDCL (`settings.gradle.xdcl`,
-`build.gradle.xdcl`) — there are no Groovy or Kotlin build scripts, and the
+Every project in the build is declared entirely in XDL (`settings.gradle.xdl`,
+`build.gradle.xdl`) — there are no Groovy or Kotlin build scripts, and the
 modules deliberately contain no production sources: the point of the build is
 the build.
 
@@ -25,12 +25,12 @@ The product it models is an e-commerce platform with four subsystems:
 The settings file applies the three ecosystem plugins
 (`org.gradle.experimental.jvm-ecosystem`, `kmp-ecosystem`, `android-ecosystem`),
 supplies build-wide defaults (Java/JDK versions, Android SDK levels, group and
-version, Checkstyle), and defines prefabs — named configuration bundles that
+version, Checkstyle), and defines presets — named configuration bundles that
 individual modules opt into.
 
 ## Requirements
 
-- The checked-in Gradle wrapper (an XDCL-enabled Gradle distribution).
+- The checked-in Gradle wrapper (an XDL-enabled Gradle distribution).
 - JDK 17 and 21 (the multi-target modules build for both).
 - An Android SDK with platform 36, located via `ANDROID_HOME` or
   `local.properties`.

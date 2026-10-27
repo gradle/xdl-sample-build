@@ -7,7 +7,7 @@ class JvmApplicationIntegTest extends AbstractEcosystemTest {
     def "run executes the common main class"() {
         given:
         writeDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             jvmApplication {
               mainClass "org.example.app.App"
               targets [

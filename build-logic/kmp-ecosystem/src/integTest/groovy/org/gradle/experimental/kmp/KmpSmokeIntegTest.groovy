@@ -5,7 +5,7 @@ import org.gradle.experimental.common.AbstractEcosystemTest
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * Smoke: proves the plugin resolves from the composite, KGP runs on the xdcl
+ * Smoke: proves the plugin resolves from the composite, KGP runs on the xdl
  * distribution, the shared trait reactions bind from this plugin's descriptor,
  * and eager KMP wiring works in the restricted reaction context.
  */
@@ -19,7 +19,7 @@ class KmpSmokeIntegTest extends AbstractEcosystemTest {
     def "kotlin jvm library compiles with only the kmp ecosystem applied"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinJvmLibrary {}
             ''')
         file("lib/src/main/kotlin/org/example/Greeting.kt", '''
@@ -40,7 +40,7 @@ class KmpSmokeIntegTest extends AbstractEcosystemTest {
     def "kmp jvm target compiles common code and receives eagerly wired dependencies"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinLibrary {
               dependencies {
                 implementation ["org.apache.commons:commons-lang3:3.14.0"]

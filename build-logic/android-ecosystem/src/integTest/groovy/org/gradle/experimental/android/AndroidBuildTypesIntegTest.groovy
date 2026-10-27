@@ -5,7 +5,7 @@ class AndroidBuildTypesIntegTest extends AbstractAndroidEcosystemTest {
     def "debug and release receive their own dependencies"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36
@@ -42,7 +42,7 @@ class AndroidBuildTypesIntegTest extends AbstractAndroidEcosystemTest {
     def "lintChecks configuration routes lint rule jars"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36

@@ -2,7 +2,7 @@
 // TestKit fixture used by every ecosystem plugin's integTest suite.
 plugins {
     id 'java-library'
-    id 'xdcl-gradle-plugin'
+    id 'xdl-gradle-plugin'
     id 'groovy' // the test fixture is Groovy/Spock
     id 'java-test-fixtures'
 }

@@ -7,7 +7,7 @@ class AndroidKotlinSerializationIntegTest extends AbstractAndroidEcosystemTest {
     def "serializable class compiles with the serialization plugin"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36

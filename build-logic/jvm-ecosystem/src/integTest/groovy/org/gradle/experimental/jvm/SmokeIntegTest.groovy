@@ -5,7 +5,7 @@ import org.gradle.experimental.common.AbstractEcosystemTest
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * Proves the end-to-end wiring: the plugin resolves as an included build, the xdcl
+ * Proves the end-to-end wiring: the plugin resolves as an included build, the xdl
  * distribution evaluates the scripts, and the javaLibrary reaction fires.
  */
 class SmokeIntegTest extends AbstractEcosystemTest {
@@ -13,7 +13,7 @@ class SmokeIntegTest extends AbstractEcosystemTest {
     def "java library compiles"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {}
             ''')
         file("lib/src/main/java/org/example/Thing.java", '''

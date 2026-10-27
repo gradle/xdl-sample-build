@@ -3,7 +3,7 @@
 package org.gradle.experimental.android
 
 import org.gradle.experimental.common
-import xdcl.gradle.bootstrap
+import xdl.gradle.bootstrap
 
 // ── dependencies ──────────────────────────────────────────────────────────────
 
@@ -239,7 +239,7 @@ record DataBinding {
 
 /// Everything shared by androidLibrary and androidApplication.
 /// `dependencies` is deliberately NOT here: the library needs the api-bearing
-/// record, so each template declares its own.
+/// record, so each root declares its own.
 trait AndroidSoftware {
   /// The component's namespace: the Kotlin/Java package of the generated `R`
   /// and `BuildConfig` classes, e.g. "org.example.feature.login".
@@ -276,10 +276,10 @@ trait AndroidSoftware {
   coreLibraryDesugaring: Desugaring?
 }
 
-// ── templates ─────────────────────────────────────────────────────────────────
+// ── roots ─────────────────────────────────────────────────────────────────
 
 /// A library implemented for Android devices, packaged as an AAR.
-template AndroidLibrary with AndroidSoftware & HasGroupAndVersion & Defaults {
+root AndroidLibrary with AndroidSoftware & HasGroupAndVersion & Defaults {
   androidLibrary {
     /// The library's dependencies; use `api` for types that appear in its
     /// public signatures.
@@ -295,7 +295,7 @@ template AndroidLibrary with AndroidSoftware & HasGroupAndVersion & Defaults {
 }
 
 /// An application implemented for Android devices, packaged as an APK.
-template AndroidApplication with AndroidSoftware & HasGroupAndVersion & Defaults {
+root AndroidApplication with AndroidSoftware & HasGroupAndVersion & Defaults {
   androidApplication {
     /// The application's dependencies.
     dependencies: AndroidDependencies?
@@ -317,7 +317,7 @@ template AndroidApplication with AndroidSoftware & HasGroupAndVersion & Defaults
 
 /// A standalone instrumented-test module — deliberately NOT AndroidSoftware;
 /// com.android.test supports only the basic dependency scopes.
-template AndroidTest with HasGroupAndVersion & Defaults {
+root AndroidTest with HasGroupAndVersion & Defaults {
   androidTest {
     /// The Kotlin/Java package of this test module's generated classes.
     namespace: String?
@@ -328,7 +328,7 @@ template AndroidTest with HasGroupAndVersion & Defaults {
     /// The API level the tests are targeted at.
     targetSdk: Int?
     /// The JDK used for compilation. Required; unlike the other android
-    /// templates this is a block-local property, so an `AndroidSoftware`
+    /// roots this is a block-local property, so an `AndroidSoftware`
     /// settings default does not reach it — set it here.
     jdkVersion: Int
     /// Generates the `BuildConfig` class for the test sources.

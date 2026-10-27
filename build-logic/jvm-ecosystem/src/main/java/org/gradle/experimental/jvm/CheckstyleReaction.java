@@ -4,8 +4,8 @@ import org.gradle.api.Project;
 import org.gradle.api.file.Directory;
 import org.gradle.api.plugins.quality.CheckstyleExtension;
 import org.gradle.api.plugins.quality.CheckstylePlugin;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 
 /**
  * Reacts to the {@code checkstyle} extension on any JVM component: applies the real

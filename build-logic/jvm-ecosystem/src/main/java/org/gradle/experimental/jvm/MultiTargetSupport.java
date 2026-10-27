@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Multi-version target wiring for the jvmLibrary/jvmApplication templates.
+ * Multi-version target wiring for the jvmLibrary/jvmApplication roots.
  * Jvm-plugin-only; the shared linking logic lives in :common's {@link JvmSupport}.
  */
 final class MultiTargetSupport {

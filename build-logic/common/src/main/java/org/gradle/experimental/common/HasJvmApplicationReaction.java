@@ -1,14 +1,14 @@
 package org.gradle.experimental.common;
 
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 
 import java.util.List;
 
 /**
  * Shared wiring for every application component: main class and default JVM
- * arguments. Applies no plugin itself — the template's reaction must already
+ * arguments. Applies no plugin itself — the root's reaction must already
  * have applied one.
  */
 public class HasJvmApplicationReaction implements Reaction<HasJvmApplication, Project> {

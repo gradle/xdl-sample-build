@@ -9,7 +9,7 @@ class JvmLibraryIntegTest extends AbstractEcosystemTest {
     def "builds every target from common sources"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             jvmLibrary {
               targets [
                 17: {},
@@ -53,7 +53,7 @@ class JvmLibraryIntegTest extends AbstractEcosystemTest {
     def "per-target dependencies land on the target classpath"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             jvmLibrary {
               dependencies {
                 implementation ["org.apache.commons:commons-lang3:3.14.0"]
@@ -86,7 +86,7 @@ class JvmLibraryIntegTest extends AbstractEcosystemTest {
     def "per-target test suites run on the target toolchain"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             jvmLibrary {
               targets [
                 17: {},

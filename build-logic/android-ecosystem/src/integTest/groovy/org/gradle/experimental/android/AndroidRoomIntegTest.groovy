@@ -7,7 +7,7 @@ class AndroidRoomIntegTest extends AbstractAndroidEcosystemTest {
     def "room entity and dao compile and the schema directory is honored"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36

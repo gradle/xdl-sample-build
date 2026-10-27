@@ -9,16 +9,16 @@ class GroupAndVersionIntegTest extends AbstractEcosystemTest {
         ['org.gradle.experimental.kmp-ecosystem']
     }
 
-    def "group and version reach the project for kotlin templates"() {
+    def "group and version reach the project for kotlin roots"() {
         given:
         writeDefaultSettings(["jvm-lib", "kmp-lib"])
-        file("jvm-lib/build.gradle.xdcl", '''
+        file("jvm-lib/build.gradle.xdl", '''
             kotlinJvmLibrary {
               group "org.example.jvm"
               version "1.2.3"
             }
             ''')
-        file("kmp-lib/build.gradle.xdcl", '''
+        file("kmp-lib/build.gradle.xdl", '''
             kotlinLibrary {
               group "org.example.kmp"
               version "4.5.6"

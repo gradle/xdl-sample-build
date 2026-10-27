@@ -2,8 +2,8 @@ package org.gradle.experimental.android;
 
 import com.android.build.api.dsl.CommonExtension;
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension;
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag;
 

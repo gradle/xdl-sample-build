@@ -7,7 +7,7 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
     def "composable function compiles with compose enabled"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36
@@ -31,7 +31,7 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
     def "compose compiler writes metrics and reports to the declared destinations"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36
@@ -61,7 +61,7 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
     def "compose compiler accepts stability configuration and feature flags"() {
         given:
         writeAndroidDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             androidApplication {
               namespace "org.example.app"
               compileSdk 36

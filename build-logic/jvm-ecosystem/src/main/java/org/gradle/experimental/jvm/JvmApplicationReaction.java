@@ -3,8 +3,8 @@ package org.gradle.experimental.jvm;
 import org.gradle.api.Project;
 import org.gradle.api.plugins.JavaPluginExtension;
 import org.gradle.api.tasks.SourceSet;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 import org.gradle.experimental.common.JvmSupport;
 import org.gradle.experimental.common.LibraryDependencies;
 import org.gradle.experimental.common.Testing;
@@ -12,7 +12,7 @@ import org.gradle.experimental.common.Testing;
 import java.util.Map;
 
 /**
- * Reacts to the {@code jvmApplication} template: applies the official application
+ * Reacts to the {@code jvmApplication} root: applies the official application
  * plugin and wires the multi-version target machinery. Main class and common
  * dependencies land via the HasJvmApplication / HasApplicationDependencies trait
  * reactions.

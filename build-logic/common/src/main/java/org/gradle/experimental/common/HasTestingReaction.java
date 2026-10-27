@@ -1,12 +1,12 @@
 package org.gradle.experimental.common;
 
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 
 /**
  * Configures the declared test suites: junit version and per-suite dependencies.
- * Applies no plugin itself — it reacts once the template's reaction has applied one.
+ * Applies no plugin itself — it reacts once the root's reaction has applied one.
  */
 public class HasTestingReaction implements Reaction<HasTesting, Project> {
 

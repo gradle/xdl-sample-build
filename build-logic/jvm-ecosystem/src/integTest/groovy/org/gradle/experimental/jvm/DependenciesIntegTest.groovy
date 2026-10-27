@@ -7,7 +7,7 @@ class DependenciesIntegTest extends AbstractEcosystemTest {
     def "all three declaration forms resolve"() {
         given:
         writeDefaultSettings(["app", "utilities", "list"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             javaApplication {
               mainClass "org.example.app.App"
               dependencies {
@@ -34,7 +34,7 @@ class DependenciesIntegTest extends AbstractEcosystemTest {
                 }
             }
             ''')
-        file("utilities/build.gradle.xdcl", "javaLibrary {}\n")
+        file("utilities/build.gradle.xdl", "javaLibrary {}\n")
         file("utilities/src/main/java/org/example/utilities/StringUtils.java", '''
             package org.example.utilities;
 
@@ -46,7 +46,7 @@ class DependenciesIntegTest extends AbstractEcosystemTest {
                 }
             }
             ''')
-        file("list/build.gradle.xdcl", "javaLibrary {}\n")
+        file("list/build.gradle.xdl", "javaLibrary {}\n")
         file("list/src/main/java/org/example/list/LinkedList.java", '''
             package org.example.list;
 
@@ -72,7 +72,7 @@ class DependenciesIntegTest extends AbstractEcosystemTest {
     def "configurations receive the right dependencies"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             javaLibrary {
               dependencies {
                 api ["org.apache.commons:commons-lang3:3.14.0"]

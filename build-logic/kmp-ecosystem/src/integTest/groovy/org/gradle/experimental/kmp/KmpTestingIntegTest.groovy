@@ -14,7 +14,7 @@ class KmpTestingIntegTest extends AbstractEcosystemTest {
     def "jvm test dependencies run junit tests in jvmTest"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinLibrary {
               targets {
                 jvm {
@@ -59,7 +59,7 @@ class KmpTestingIntegTest extends AbstractEcosystemTest {
     def "unit test suite compiles and runs from its conventional source root"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinLibrary {
               targets {
                 jvm {
@@ -107,7 +107,7 @@ class KmpTestingIntegTest extends AbstractEcosystemTest {
     def "functional test suite honors a custom source root"() {
         given:
         writeSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             kotlinApplication {
               targets {
                 jvm {

@@ -12,7 +12,7 @@ class KotlinJvmApplicationIntegTest extends AbstractEcosystemTest {
     def "run executes main class with jvm arguments"() {
         given:
         writeDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             kotlinJvmApplication {
               mainClass "org.example.app.AppKt"
               jvmArguments ["-Dapp.greeting=bonjour"]

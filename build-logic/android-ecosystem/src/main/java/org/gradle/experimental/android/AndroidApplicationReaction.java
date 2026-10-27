@@ -2,14 +2,14 @@ package org.gradle.experimental.android;
 
 import com.android.build.api.dsl.ApplicationExtension;
 import org.gradle.api.Project;
-import org.gradle.api.xdcl.Reaction;
-import org.gradle.api.xdcl.ReactionScope;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
 import org.gradle.experimental.common.JvmSupport;
 
 import java.util.List;
 
 /**
- * Reacts to the {@code androidApplication} template: applies the official
+ * Reacts to the {@code androidApplication} root: applies the official
  * Android application plugin (AGP 9, built-in Kotlin) and wires the
  * application-only surface. The shared surface rides AndroidSoftwareReaction.
  */

@@ -3,7 +3,7 @@
 package org.gradle.experimental.kmp
 
 import org.gradle.experimental.common
-import xdcl.gradle.bootstrap
+import xdl.gradle.bootstrap
 
 // ── traits ────────────────────────────────────────────────────────────────────
 
@@ -141,23 +141,23 @@ record KmpApplicationTargets {
   macOsArm64: KmpApplicationNativeTarget?
 }
 
-// ── templates ─────────────────────────────────────────────────────────────────
+// ── roots ─────────────────────────────────────────────────────────────────
 
 /// A library implemented using Kotlin, targeting a single JVM version.
-template KotlinJvmLibrary with HasJavaTarget & HasLibraryDependencies
+root KotlinJvmLibrary with HasJavaTarget & HasLibraryDependencies
     & HasTesting & HasGroupAndVersion & Defaults {
   kotlinJvmLibrary {}
 }
 
 /// An application implemented using Kotlin, targeting a single JVM version.
-template KotlinJvmApplication with HasJavaTarget & HasJvmApplication
+root KotlinJvmApplication with HasJavaTarget & HasJvmApplication
     & HasApplicationDependencies & HasTesting & HasGroupAndVersion & Defaults {
   kotlinJvmApplication {}
 }
 
 /// A Kotlin Multiplatform library: shared code in `src/commonMain/kotlin`,
 /// compiled for each declared target.
-template KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion
+root KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion
     & Defaults {
   kotlinLibrary {
     /// Dependencies for the shared code (`commonMain`), visible to every
@@ -170,7 +170,7 @@ template KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion
 
 /// A Kotlin Multiplatform application: shared code in `src/commonMain/kotlin`,
 /// compiled for each declared target; `runAll` runs every runnable target.
-template KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion
+root KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion
     & Defaults {
   kotlinApplication {
     /// Dependencies for the shared code (`commonMain`), visible to every

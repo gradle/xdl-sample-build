@@ -1,6 +1,6 @@
 plugins {
     id 'java-gradle-plugin'
-    id 'xdcl-gradle-plugin'
+    id 'xdl-gradle-plugin'
     id 'groovy' // for Spock testing
 }
 
@@ -36,12 +36,12 @@ testing {
             }
             targets.all {
                 testTask.configure {
-                    // The scaffolded test builds are .gradle.xdcl scripts, so they must run
-                    // the same xdcl-enabled distribution that is running this build.
-                    systemProperty 'xdcl.gradle.home', gradle.gradleHomeDir.absolutePath
+                    // The scaffolded test builds are .gradle.xdl scripts, so they must run
+                    // the same xdl-enabled distribution that is running this build.
+                    systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
                     // The plugin under test resolves as a real included build (the whole
                     // multi-project build-logic build).
-                    systemProperty 'xdcl.plugin.build.dir', rootDir.absolutePath
+                    systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
                 }
             }
         }

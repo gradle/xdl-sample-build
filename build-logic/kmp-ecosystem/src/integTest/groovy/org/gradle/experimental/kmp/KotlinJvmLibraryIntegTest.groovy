@@ -14,7 +14,7 @@ class KotlinJvmLibraryIntegTest extends AbstractEcosystemTest {
     def "tests run with junit jupiter by default"() {
         given:
         writeDefaultSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinJvmLibrary {}
             ''')
         file("lib/src/main/kotlin/org/example/Greeting.kt", '''
@@ -48,7 +48,7 @@ class KotlinJvmLibraryIntegTest extends AbstractEcosystemTest {
     def "api dependencies are visible to consumers and implementation is not"() {
         given:
         writeDefaultSettings(["lib", "consumer"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             kotlinJvmLibrary {
               dependencies {
                 api ["org.apache.commons:commons-lang3:3.14.0"]
@@ -56,7 +56,7 @@ class KotlinJvmLibraryIntegTest extends AbstractEcosystemTest {
               }
             }
             ''')
-        file("consumer/build.gradle.xdcl", '''
+        file("consumer/build.gradle.xdl", '''
             kotlinJvmLibrary {
               dependencies {
                 implementation [:lib]

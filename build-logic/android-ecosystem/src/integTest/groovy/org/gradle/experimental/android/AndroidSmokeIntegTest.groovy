@@ -3,7 +3,7 @@ package org.gradle.experimental.android
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * Smoke: proves AGP runs on the xdcl distribution, built-in Kotlin compiles
+ * Smoke: proves AGP runs on the xdl distribution, built-in Kotlin compiles
  * Kotlin sources without kotlin-android, and the plugin resolves from the
  * composite.
  */
@@ -12,7 +12,7 @@ class AndroidSmokeIntegTest extends AbstractAndroidEcosystemTest {
     def "android library with built-in kotlin assembles a debug aar"() {
         given:
         writeSettings(["lib"])
-        file("lib/build.gradle.xdcl", '''
+        file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"
               compileSdk 36

@@ -7,10 +7,10 @@ class JavaApplicationIntegTest extends AbstractEcosystemTest {
     def "run executes main class with jvm arguments"() {
         given:
         writeDefaultSettings(["app"])
-        file("app/build.gradle.xdcl", '''
+        file("app/build.gradle.xdl", '''
             javaApplication {
               mainClass "org.example.app.App"
-              jvmArguments ["-Dgreeting.name=xdcl"]
+              jvmArguments ["-Dgreeting.name=xdl"]
             }
             ''')
         file("app/src/main/java/org/example/app/App.java", '''
@@ -27,6 +27,6 @@ class JavaApplicationIntegTest extends AbstractEcosystemTest {
         def result = succeeds(":app:run")
 
         then:
-        result.output.contains("Hello, xdcl!")
+        result.output.contains("Hello, xdl!")
     }
 }
