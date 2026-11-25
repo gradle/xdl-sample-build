@@ -1,5 +1,5 @@
 // Shared schema objects for the experimental ecosystem plugins.
-package org.gradle.experimental.common
+package local.common
 
 // ── dependencies ──────────────────────────────────────────────────────────────
 

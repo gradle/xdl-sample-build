@@ -23,10 +23,14 @@ The product it models is an e-commerce platform with four subsystems:
   load generator (multi-Java-version JVM application).
 
 The settings file applies the three ecosystem plugins
-(`org.gradle.experimental.jvm-ecosystem`, `kmp-ecosystem`, `android-ecosystem`),
+(`local.jvm-ecosystem`, `local.kmp-ecosystem`, `local.android-ecosystem`),
 supplies build-wide defaults (Java/JDK versions, Android SDK levels, group and
 version, Checkstyle), and defines presets — named configuration bundles that
 individual modules opt into.
+
+The plugins live in this build only: the `local.` prefix of their IDs and of
+their schema packages (`local.common`, `local.jvm`, `local.kmp`,
+`local.android`) marks them as part of this build, not as published plugins.
 
 ## Requirements
 
@@ -40,3 +44,7 @@ individual modules opt into.
 ```
 ./gradlew build
 ```
+
+## License
+
+[Apache License 2.0](LICENSE).

@@ -1,8 +1,8 @@
 // The Kotlin/KMP ecosystem project types. Shared records and traits live in
-// :common (org.gradle.experimental.common).
-package org.gradle.experimental.kmp
+// :common (local.common).
+package local.kmp
 
-import org.gradle.experimental.common
+import local.common
 import xdl.gradle.bootstrap
 
 // ── traits ────────────────────────────────────────────────────────────────────
@@ -50,10 +50,11 @@ record KmpJvmTesting {
 
 /// The KMP library jvm target.
 record KmpLibraryJvmTarget {
-  /// Pins the bytecode level of the compiled jvm classes — e.g. `11` to keep
-  /// the library consumable from JVM 11. When omitted, the Kotlin plugin's
-  /// default applies.
-  jdkVersion: Int?
+  /// Pins the bytecode level of the compiled jvm classes, Kotlin and Java
+  /// alike — e.g. `11` to keep the library consumable from JVM 11. Any newer
+  /// JDK can build it. The default keeps the result independent of the JDK
+  /// that runs Gradle.
+  jdkVersion: Int = 17
   /// Dependencies for jvm code only (`src/jvmMain/kotlin`), layered on top of
   /// the common dependencies. Use `api` for types that appear in the
   /// library's jvm API.
@@ -95,9 +96,10 @@ record KmpLibraryTargets {
 
 /// The KMP application jvm target.
 record KmpApplicationJvmTarget {
-  /// Pins the bytecode level of the compiled jvm classes — e.g. `17`. When
-  /// omitted, the Kotlin plugin's default applies.
-  jdkVersion: Int?
+  /// Pins the bytecode level of the compiled jvm classes, Kotlin and Java
+  /// alike — e.g. `21`. Any newer JDK can build it. The default keeps the
+  /// result independent of the JDK that runs Gradle.
+  jdkVersion: Int = 17
   /// Fully-qualified name of the class whose `main` the `jvmRun` task
   /// executes — for a Kotlin top-level `main`, the file's class, e.g.
   /// "org.example.app.AppKt". Optional: leave it unset when the jvm target
