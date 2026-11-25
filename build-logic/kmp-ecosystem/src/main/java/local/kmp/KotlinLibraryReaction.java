@@ -39,14 +39,12 @@ public class KotlinLibraryReaction implements Reaction<KotlinLibrary, Project> {
                 KotlinSupport.linkSourceSetDependencies(context,
                         KotlinSupport.mainSourceSet(target), dependencies);
             }
-            Integer jdkVersion = jvm.jdkVersion().getOrNull();
-            if (jdkVersion != null) {
-                KotlinSupport.configureJvmTarget(target, jdkVersion);
-            }
             KmpJvmTesting testing = jvm.testing().getOrNull();
             if (testing != null) {
                 KotlinSupport.linkJvmTesting(context, kotlin, target, testing);
             }
+            // After the test suites: it sets every compilation's Java target.
+            KotlinSupport.configureJvmTarget(target, jvm.jdkVersion().get());
         }
 
         KmpLibraryNodeJsTarget nodeJs = targets.nodeJs().getOrNull();

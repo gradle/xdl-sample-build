@@ -45,10 +45,6 @@ public class KotlinApplicationReaction implements Reaction<KotlinApplication, Pr
                 KotlinSupport.linkSourceSetDependencies(context,
                         KotlinSupport.mainSourceSet(target), dependencies);
             }
-            Integer jdkVersion = jvm.jdkVersion().getOrNull();
-            if (jdkVersion != null) {
-                KotlinSupport.configureJvmTarget(target, jdkVersion);
-            }
             String mainClass = jvm.mainClass().getOrNull();
             if (mainClass != null) {
                 target.mainRun(run -> {
@@ -61,6 +57,8 @@ public class KotlinApplicationReaction implements Reaction<KotlinApplication, Pr
             if (testing != null) {
                 KotlinSupport.linkJvmTesting(context, kotlin, target, testing);
             }
+            // After the test suites: it sets every compilation's Java target.
+            KotlinSupport.configureJvmTarget(target, jvm.jdkVersion().get());
         }
 
         KmpApplicationNodeJsTarget nodeJs = targets.nodeJs().getOrNull();

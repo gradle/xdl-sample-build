@@ -5,6 +5,7 @@ import org.gradle.api.file.ConfigurableFileCollection;
 import org.gradle.api.file.Directory;
 import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.TaskProvider;
+import org.gradle.api.tasks.compile.JavaCompile;
 import local.common.BasicDependencies;
 import local.common.JvmSupport;
 import local.common.LibraryDependencies;
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinJvmCompilation;
 import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget;
 import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -48,10 +50,23 @@ final class KotlinSupport {
         JvmSupport.addDependencies(project, sourceSet.getRuntimeOnlyConfigurationName(), dependencies.runtimeOnly().getOrElse(List.of()));
     }
 
-    /** Pins the jvm target's bytecode level to the declared JDK version. */
+    /**
+     * Pins the jvm target's bytecode level to the declared JDK version, for Kotlin
+     * and Java sources alike. Without it, both compilers would follow the JDK that
+     * runs Gradle, and Kotlin falls back to its newest supported target when that
+     * JDK is newer, which fails Kotlin's check that Java and Kotlin targets match.
+     * Call it once every compilation of the target exists (after the custom test
+     * suites are created): the Java side is set per compilation, eagerly.
+     */
     static void configureJvmTarget(KotlinJvmTarget target, int jdkVersion) {
         target.getCompilerOptions().getJvmTarget()
                 .set(JvmTarget.Companion.fromTarget(String.valueOf(jdkVersion)));
+        for (KotlinJvmCompilation compilation : new ArrayList<>(target.getCompilations())) {
+            TaskProvider<? extends JavaCompile> compileJava = compilation.getCompileJavaTaskProvider();
+            if (compileJava != null) {
+                compileJava.configure(task -> task.getOptions().getRelease().set(jdkVersion));
+            }
+        }
     }
 
     /**
