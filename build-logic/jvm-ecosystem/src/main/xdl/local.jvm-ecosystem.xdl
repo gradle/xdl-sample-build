@@ -1,0 +1,18 @@
+// PluginDefaults descriptor — filename = plugin id. Registration + reactions only.
+plugin {
+  displayName "JVM Ecosystem Experimental XDL Plugin"
+  description "Experimental xdl project types for JVM components"
+  reactions [
+    :local.jvm.JavaLibraryReaction
+    :local.jvm.JavaApplicationReaction
+    :local.jvm.JvmLibraryReaction
+    :local.jvm.JvmApplicationReaction
+    :local.common.HasJavaTargetReaction
+    :local.common.HasJvmApplicationReaction
+    :local.common.HasLibraryDependenciesReaction
+    :local.common.HasApplicationDependenciesReaction
+    :local.common.HasTestingReaction
+    :local.common.HasGroupAndVersionReaction
+    :local.jvm.CheckstyleReaction
+  ]
+}

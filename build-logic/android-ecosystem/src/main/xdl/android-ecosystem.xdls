@@ -1,8 +1,8 @@
 // The Android ecosystem project types. Shared records and traits live in
-// :common (org.gradle.experimental.common).
-package org.gradle.experimental.android
+// :common (local.common).
+package local.android
 
-import org.gradle.experimental.common
+import local.common
 import xdl.gradle.bootstrap
 
 // ── dependencies ──────────────────────────────────────────────────────────────

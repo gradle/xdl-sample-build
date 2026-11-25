@@ -1,0 +1,48 @@
+package local.jvm;
+
+import org.gradle.api.Project;
+import org.gradle.api.plugins.JavaPluginExtension;
+import org.gradle.api.tasks.SourceSet;
+import org.gradle.api.xdl.Reaction;
+import org.gradle.api.xdl.ReactionScope;
+import local.common.JvmSupport;
+import local.common.LibraryDependencies;
+import local.common.Testing;
+
+import java.util.Map;
+
+/**
+ * Reacts to the {@code jvmLibrary} root: applies the official Java library
+ * plugin and wires the multi-version target machinery. Common dependencies land
+ * on the main (common) sourceset via the HasLibraryDependencies trait reaction.
+ */
+public class JvmLibraryReaction implements Reaction<JvmLibrary, Project> {
+
+    @Override
+    public void on(JvmLibrary data, Project context, ReactionScope scope) {
+        context.getPluginManager().apply("java-library");
+        JvmSupport.useJUnitJupiterByDefault(context);
+
+        SourceSet commonSources = context.getExtensions().getByType(JavaPluginExtension.class)
+                .getSourceSets().getByName("main");
+        MultiTargetSupport.setupCommonSourceSet(context, commonSources);
+
+        Map<Integer, JvmTarget> targets = data.targets().get();
+        MultiTargetSupport.linkMinimumToolchain(context, targets.keySet());
+
+        targets.forEach((version, target) -> {
+            SourceSet sourceSet = MultiTargetSupport.createTargetSourceSet(context, version, commonSources);
+            LibraryDependencies dependencies = target.dependencies().getOrNull();
+            if (dependencies != null) {
+                MultiTargetSupport.linkSourceSetDependencies(context, sourceSet, dependencies);
+            }
+            // Per-target api extends the common api.
+            MultiTargetSupport.extendConfiguration(context,
+                    sourceSet.getApiConfigurationName(), commonSources.getApiConfigurationName());
+            Testing testing = target.testing().getOrNull();
+            if (testing != null) {
+                MultiTargetSupport.linkTargetTesting(context, version, sourceSet, testing);
+            }
+        });
+    }
+}

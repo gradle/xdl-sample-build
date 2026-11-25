@@ -9,7 +9,7 @@ repositories {
 }
 
 dependencies {
-    // Two roles: schema composition for codegen (org.gradle.experimental.common
+    // Two roles: schema composition for codegen (local.common
     // types) AND the compiled facade classes the reactions compile against.
     api project(':common')
 }

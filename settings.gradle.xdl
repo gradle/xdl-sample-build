@@ -4,9 +4,9 @@ settings {
     repositories [:gradlePluginPortal, :mavenCentral, "https://dl.google.com/dl/android/maven2/"]
   }
   plugins [
-    { id "org.gradle.experimental.jvm-ecosystem" },
-    { id "org.gradle.experimental.kmp-ecosystem" },
-    { id "org.gradle.experimental.android-ecosystem" }
+    { id "local.jvm-ecosystem" },
+    { id "local.kmp-ecosystem" },
+    { id "local.android-ecosystem" }
   ]
   dependencyResolutionManagement {
     repositories [:mavenCentral, "https://dl.google.com/dl/android/maven2/"]

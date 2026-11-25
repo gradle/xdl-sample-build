@@ -1,4 +1,4 @@
-// Shared schema (org.gradle.experimental.common), its trait reactions, and the
+// Shared schema (local.common), its trait reactions, and the
 // TestKit fixture used by every ecosystem plugin's integTest suite.
 plugins {
     id 'java-library'

@@ -1,8 +1,8 @@
 // The JVM ecosystem project types. Shared records and traits live in :common
-// (org.gradle.experimental.common).
-package org.gradle.experimental.jvm
+// (local.common).
+package local.jvm
 
-import org.gradle.experimental.common
+import local.common
 import xdl.gradle.bootstrap
 
 // ── multi-target ──────────────────────────────────────────────────────────────
