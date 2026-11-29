@@ -16,19 +16,6 @@ public final class JvmSupport {
     }
 
     /**
-     * Fail-fast gate for non-root reactions: they never apply plugins themselves,
-     * so the required plugin must already be there — applied by the root's reaction.
-     */
-    public static void requirePlugin(Project project, String pluginId, String facadeName) {
-        if (!project.getPluginManager().hasPlugin(pluginId)) {
-            throw new org.gradle.api.GradleException(
-                    "'" + facadeName + "' requires the '" + pluginId + "' plugin on project '"
-                            + project.getPath() + "', but it has not been applied. "
-                            + "Applying it is the responsibility of the component's root reaction.");
-        }
-    }
-
-    /**
      * The ecosystem convention: the default test suite uses JUnit Jupiter
      * unconditionally. A written {@code testing} block refines this (e.g. pins a version).
      */

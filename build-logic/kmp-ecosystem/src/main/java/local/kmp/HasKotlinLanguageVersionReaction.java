@@ -3,15 +3,14 @@ package local.kmp;
 import org.gradle.api.Project;
 import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
-import local.common.JvmSupport;
+import local.common.PluginSupport;
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension;
-import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet;
 
 /**
- * Applies the declared Kotlin language/api version to every source set. Runs
- * after the root reaction (root reactions dispatch first), so all
- * targets — and therefore all source sets — already exist and an eager loop
- * covers them.
+ * Applies the declared Kotlin language/api version to every source set.
+ * Applies no plugin itself: the wiring waits until the root's reaction applies
+ * Kotlin Multiplatform, and reaches the source sets of the targets that the
+ * root's reaction adds afterwards through configureEach.
  */
 public class HasKotlinLanguageVersionReaction implements Reaction<HasKotlinLanguageVersion, Project> {
 
@@ -21,12 +20,11 @@ public class HasKotlinLanguageVersionReaction implements Reaction<HasKotlinLangu
         if (version == null) {
             return;
         }
-        JvmSupport.requirePlugin(context, "org.jetbrains.kotlin.multiplatform", "HasKotlinLanguageVersion");
-        KotlinMultiplatformExtension kotlin =
-                context.getExtensions().getByType(KotlinMultiplatformExtension.class);
-        for (KotlinSourceSet sourceSet : kotlin.getSourceSets()) {
-            sourceSet.getLanguageSettings().setLanguageVersion(version);
-            sourceSet.getLanguageSettings().setApiVersion(version);
-        }
+        PluginSupport.whenPluginApplied(context, "org.jetbrains.kotlin.multiplatform", "HasKotlinLanguageVersion", () ->
+                context.getExtensions().getByType(KotlinMultiplatformExtension.class)
+                        .getSourceSets().configureEach(sourceSet -> {
+                            sourceSet.getLanguageSettings().setLanguageVersion(version);
+                            sourceSet.getLanguageSettings().setApiVersion(version);
+                        }));
     }
 }
