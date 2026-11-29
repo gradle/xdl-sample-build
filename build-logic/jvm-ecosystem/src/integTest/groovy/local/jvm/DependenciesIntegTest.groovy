@@ -2,6 +2,10 @@ package local.jvm
 
 import local.common.AbstractEcosystemTest
 
+/**
+ * The dependencies of a JVM component: the three forms of a declaration, and the configuration that each property
+ * of {@code dependencies} fills ({@link local.common.JvmSupport}).
+ */
 class DependenciesIntegTest extends AbstractEcosystemTest {
 
     def "all three declaration forms resolve"() {
@@ -90,13 +94,13 @@ class DependenciesIntegTest extends AbstractEcosystemTest {
         compile.output.contains("org.apache.commons:commons-lang3:3.14.0")
         compile.output.contains("org.apache.commons:commons-text:1.11.0")
         compile.output.contains("com.google.code.findbugs:jsr305:3.0.2")
-        !compile.output.contains("org.slf4j:slf4j-simple") // runtimeOnly is not on the compile classpath
+        !compile.output.contains("org.slf4j:slf4j-simple") // the `runtimeOnly` dependency
 
         when:
         def runtime = succeeds(":lib:dependencies", "--configuration", "runtimeClasspath")
 
         then:
         runtime.output.contains("org.slf4j:slf4j-simple:2.0.13")
-        !runtime.output.contains("com.google.code.findbugs:jsr305") // compileOnly is not on the runtime classpath
+        !runtime.output.contains("com.google.code.findbugs:jsr305") // the `compileOnly` dependency
     }
 }

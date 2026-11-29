@@ -7,9 +7,8 @@ import org.gradle.api.xdl.ReactionScope;
 import java.util.List;
 
 /**
- * Shared wiring for every application component: main class and default JVM
- * arguments. Applies no plugin itself: the wiring waits until the root's
- * reaction applies application.
+ * The reaction that sets the main class and the default JVM arguments of a {@link HasJvmApplication} component. It
+ * waits for the {@code application} plugin; see {@link PluginSupport#whenPluginApplied}.
  */
 public class HasJvmApplicationReaction implements Reaction<HasJvmApplication, Project> {
 

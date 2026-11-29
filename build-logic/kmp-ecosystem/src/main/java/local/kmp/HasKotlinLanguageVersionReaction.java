@@ -7,10 +7,9 @@ import local.common.PluginSupport;
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension;
 
 /**
- * Applies the declared Kotlin language/api version to every source set.
- * Applies no plugin itself: the wiring waits until the root's reaction applies
- * Kotlin Multiplatform, and reaches the source sets of the targets that the
- * root's reaction adds afterwards through configureEach.
+ * The trait reaction of {@link HasKotlinLanguageVersion}, which sets the language version and the API version of each
+ * Kotlin source set to {@code languageVersion}. It waits for the Kotlin Multiplatform plugin, which the root's reaction
+ * applies ({@link PluginSupport#whenPluginApplied}).
  */
 public class HasKotlinLanguageVersionReaction implements Reaction<HasKotlinLanguageVersion, Project> {
 
@@ -20,6 +19,7 @@ public class HasKotlinLanguageVersionReaction implements Reaction<HasKotlinLangu
         if (version == null) {
             return;
         }
+        // The root's reaction adds its targets, and their source sets, after it applies the plugin.
         PluginSupport.whenPluginApplied(context, "org.jetbrains.kotlin.multiplatform", "HasKotlinLanguageVersion", () ->
                 context.getExtensions().getByType(KotlinMultiplatformExtension.class)
                         .getSourceSets().configureEach(sourceSet -> {

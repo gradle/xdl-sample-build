@@ -2,6 +2,10 @@ package local.kmp
 
 import local.common.AbstractEcosystemTest
 
+/**
+ * The group and the version that the trait reaction of {@code HasGroupAndVersion} sets on a Kotlin project
+ * ({@code HasGroupAndVersionReaction} in {@code :common}).
+ */
 class GroupAndVersionIntegTest extends AbstractEcosystemTest {
 
     @Override

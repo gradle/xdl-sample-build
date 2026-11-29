@@ -4,6 +4,10 @@ import local.common.AbstractEcosystemTest
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The default test framework and the dependencies of a Kotlin JVM library, which {@code KotlinJvmLibraryReaction} and
+ * the trait reactions of its root configure.
+ */
 class KotlinJvmLibraryIntegTest extends AbstractEcosystemTest {
 
     @Override
@@ -69,6 +73,6 @@ class KotlinJvmLibraryIntegTest extends AbstractEcosystemTest {
 
         then:
         result.output.contains("org.apache.commons:commons-lang3:3.14.0")
-        !result.output.contains("org.apache.commons:commons-text") // implementation must not leak
+        !result.output.contains("org.apache.commons:commons-text") // an `implementation` dependency of `lib`
     }
 }

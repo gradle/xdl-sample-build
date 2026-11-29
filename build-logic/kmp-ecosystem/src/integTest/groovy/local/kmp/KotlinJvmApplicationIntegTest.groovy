@@ -2,6 +2,10 @@ package local.kmp
 
 import local.common.AbstractEcosystemTest
 
+/**
+ * The {@code run} task of a Kotlin JVM application, with the main class and the JVM arguments that
+ * {@code HasJvmApplicationReaction} in {@code :common} sets.
+ */
 class KotlinJvmApplicationIntegTest extends AbstractEcosystemTest {
 
     @Override

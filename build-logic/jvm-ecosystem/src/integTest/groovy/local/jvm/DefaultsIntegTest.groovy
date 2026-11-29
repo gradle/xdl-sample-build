@@ -4,11 +4,15 @@ import local.common.AbstractEcosystemTest
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The defaults of a {@code javaLibrary}: a default of the settings, and the default test suite of the ecosystem,
+ * which a written {@code testing} block refines ({@link local.common.JvmSupport#useJUnitJupiterByDefault}).
+ */
 class DefaultsIntegTest extends AbstractEcosystemTest {
 
     def "settings defaults reach every project"() {
         given:
-        // javaVersion comes ONLY from the settings-layer default; the scripts omit it.
+        // `javaVersion` is a required property of `HasJavaTarget`, with no default in its schema.
         writeSettings(["lib-a", "lib-b"], '''\
               defaults [
                 HasJavaTarget { javaVersion 17 }

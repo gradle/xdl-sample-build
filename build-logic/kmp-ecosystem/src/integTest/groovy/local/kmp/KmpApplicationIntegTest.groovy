@@ -2,6 +2,9 @@ package local.kmp
 
 import local.common.AbstractEcosystemTest
 
+/**
+ * The run tasks of a Kotlin Multiplatform application, which {@code KotlinApplicationReaction} configures.
+ */
 class KmpApplicationIntegTest extends AbstractEcosystemTest {
 
     @Override
@@ -60,7 +63,7 @@ class KmpApplicationIntegTest extends AbstractEcosystemTest {
         def result = succeeds(":app:runAll")
 
         then:
-        result.output.contains("kmp jvm main running") // runAll pulled in jvmRun
+        result.output.contains("kmp jvm main running") // printed by `jvmRun`, which `runAll` runs
     }
 
     def "native target registers an executable with the entry point"() {
@@ -87,8 +90,7 @@ class KmpApplicationIntegTest extends AbstractEcosystemTest {
             ''')
 
         when:
-        // Config-only: task registration proves the executable binary exists with
-        // its run/link tasks — no Kotlin/Native toolchain download.
+        // The test lists the tasks and builds nothing, so that Gradle downloads no Kotlin/Native toolchain.
         def result = succeeds(":app:tasks", "--all")
 
         then:

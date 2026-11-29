@@ -12,10 +12,10 @@ import local.common.Testing;
 import java.util.Map;
 
 /**
- * Reacts to the {@code jvmApplication} root: applies the official application
- * plugin and wires the multi-version target machinery. Main class and common
- * dependencies land via the HasJvmApplication / HasApplicationDependencies trait
- * reactions.
+ * The root's reaction of a {@code jvmApplication} project. It applies the plugin that trait reactions of the
+ * project configure ({@link local.common.PluginSupport#whenPluginApplied}). The source set of each target inherits
+ * the dependencies of the component, which {@link local.common.HasApplicationDependenciesReaction} adds to
+ * {@code main}.
  */
 public class JvmApplicationReaction implements Reaction<JvmApplication, Project> {
 

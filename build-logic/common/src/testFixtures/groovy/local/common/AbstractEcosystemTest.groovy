@@ -9,41 +9,43 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * Base fixture for TestKit specs. Scaffolds an xdl consumer build that resolves
- * the plugin under test as an included build, and runs it with the xdl-enabled
- * distribution executing this test.
+ * The base class of the integration tests of the ecosystem plugins. A test writes a build configured in XDL, the test
+ * build, into {@code projectDir}. The test build includes the build that the system property
+ * {@code xdl.plugin.build.dir} names, which holds the plugins under test. TestKit runs it with the Gradle
+ * installation that the system property {@code xdl.gradle.home} names.
  */
 abstract class AbstractEcosystemTest extends Specification {
 
     @TempDir
     Path projectDir
 
-    /** The plugin ids the scaffolded settings applies. Override per ecosystem. */
+    /** The ids of the plugins that the settings file of the test build applies. */
     protected List<String> pluginIds() {
         ['local.jvm-ecosystem']
     }
 
     /**
-     * Repository notations (xdl syntax) for dependencyResolutionManagement.
-     * Override per ecosystem (e.g. android adds Google's maven as a URL string —
-     * the settings schema has no :google symbol).
+     * The repositories of {@code dependencyResolutionManagement} in the test build. Each is a
+     * {@code RepositoryNotation} of the Gradle bootstrap schema, written in the configuration language, such as
+     * {@code :mavenCentral} or a URL in quotes.
      */
     protected List<String> repositoryNotations() {
         [':mavenCentral']
     }
 
     /**
-     * Repository notations for pluginManagement, resolving the included build's
-     * own dependencies (e.g. AGP from Google's maven). Empty (the default) writes
-     * nothing, keeping Gradle's plugin-portal default.
+     * The repositories of {@code pluginManagement} in the test build, in the form of {@link #repositoryNotations}.
+     * Gradle resolves the external dependencies of the plugins under test from them. With the default, an empty
+     * list, the test build declares none, and Gradle searches the Gradle Plugin Portal.
      */
     protected List<String> pluginRepositoryNotations() {
         []
     }
 
     /**
-     * Writes settings.gradle.xdl applying the plugin(s). Since javaVersion is strictly
-     * required, a settings-layer default supplies it build-wide.
+     * Writes the settings file of the test build, which includes the projects {@code includes}. {@code defaults} is
+     * the text of a {@code defaults} list, or null for none. This method writes it as is into the {@code settings}
+     * block.
      */
     void writeSettings(List<String> includes, String defaults = null) {
         def sb = new StringBuilder()
@@ -69,7 +71,10 @@ abstract class AbstractEcosystemTest extends Specification {
         file('settings.gradle.xdl', sb.toString())
     }
 
-    /** The default settings: javaVersion 17 supplied via settings defaults. */
+    /**
+     * Writes the settings file of the test build with a defaults rule that sets {@code javaVersion} to 17 for every
+     * {@code HasJavaTarget}. {@code HasJavaTarget} requires {@code javaVersion}, with no default.
+     */
     void writeDefaultSettings(List<String> includes) {
         writeSettings(includes, '  defaults [\n    HasJavaTarget { javaVersion 17 }\n  ]')
     }

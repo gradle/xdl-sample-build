@@ -2,6 +2,10 @@ package local.android
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The setup of Jetpack Compose in a project that activates {@code compose}, with the options of the Compose compiler.
+ * See {@code ComposeReaction}.
+ */
 class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
 
     def "composable function compiles with compose enabled"() {
@@ -53,7 +57,6 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
 
         then:
         result.task(":app:assembleDebug").outcome == SUCCESS
-        // The destinations resolve against the project directory and receive output.
         projectDir.resolve("app/build/compose-metrics").toFile().listFiles()?.length > 0
         projectDir.resolve("app/build/compose-reports").toFile().listFiles()?.length > 0
     }
@@ -78,7 +81,7 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
               }
             }
             ''')
-        // Parsed by the compiler: an invalid file fails the build, so green is meaningful.
+        // The Compose compiler parses this file, and fails the build when the file is invalid.
         file("app/compose-stability.conf", '''
             // Treat all classes of an external package as stable.
             org.example.thirdparty.*

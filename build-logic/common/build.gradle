@@ -1,9 +1,10 @@
-// Shared schema (local.common), its trait reactions, and the
-// TestKit fixture used by every ecosystem plugin's integTest suite.
+// The schema, the trait reactions and the helpers that the ecosystem plugins of this build share, and the base class
+// of their integration tests. This module has no plugin descriptor. Each ecosystem plugin binds, in its own plugin
+// descriptor, the trait reactions of the traits that its schema uses.
 plugins {
     id 'java-library'
     id 'xdl-gradle-plugin'
-    id 'groovy' // the test fixture is Groovy/Spock
+    id 'groovy' // The test fixture is in Groovy.
     id 'java-test-fixtures'
 }
 
@@ -13,6 +14,6 @@ repositories {
 
 dependencies {
     testFixturesApi gradleTestKit()
-    // Compile-time only: the consuming suites' useSpock() supplies the runtime.
+    // Each test suite that uses the fixture adds Spock with `useSpock()`.
     testFixturesCompileOnly 'org.spockframework:spock-core:2.3-groovy-4.0'
 }

@@ -1,5 +1,9 @@
 package local.android
 
+/**
+ * The configurations of the dependencies that an {@code androidLibrary} block declares for a build type and for lint
+ * rules. See {@code AndroidSupport}.
+ */
 class AndroidBuildTypesIntegTest extends AbstractAndroidEcosystemTest {
 
     def "debug and release receive their own dependencies"() {
@@ -29,14 +33,14 @@ class AndroidBuildTypesIntegTest extends AbstractAndroidEcosystemTest {
 
         then:
         debug.output.contains("com.google.code.findbugs:jsr305:3.0.2")
-        !debug.output.contains("org.slf4j:slf4j-api") // release-only must not leak
+        !debug.output.contains("org.slf4j:slf4j-api") // the dependency of the release build type
 
         when:
         def release = succeeds(":lib:dependencies", "--configuration", "releaseCompileClasspath")
 
         then:
         release.output.contains("org.slf4j:slf4j-api:2.0.13")
-        !release.output.contains("com.google.code.findbugs:jsr305") // debug-only must not leak
+        !release.output.contains("com.google.code.findbugs:jsr305") // the dependency of the debug build type
     }
 
     def "lintChecks configuration routes lint rule jars"() {

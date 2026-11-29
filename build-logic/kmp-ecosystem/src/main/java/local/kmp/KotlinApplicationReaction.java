@@ -14,10 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reacts to the {@code kotlinApplication} root: applies the official Kotlin
- * Multiplatform plugin, creates the declared targets, wires dependencies and the
- * run entry points, and registers the aggregate {@code runAll} task. All wiring
- * is eager.
+ * The root's reaction of a project whose root is {@link KotlinApplication}. It applies the Kotlin Multiplatform plugin,
+ * and adds the targets that the build author declares, with their dependencies and their tests. It registers
+ * {@code runAll} over the run tasks of the targets, when a target has a run task.
  */
 public class KotlinApplicationReaction implements Reaction<KotlinApplication, Project> {
 
@@ -27,7 +26,6 @@ public class KotlinApplicationReaction implements Reaction<KotlinApplication, Pr
         KotlinMultiplatformExtension kotlin =
                 context.getExtensions().getByType(KotlinMultiplatformExtension.class);
 
-        // Common dependencies -> commonMain source set.
         BasicDependencies commonDependencies = data.dependencies().getOrNull();
         if (commonDependencies != null) {
             KotlinSupport.linkSourceSetDependencies(context,
@@ -51,13 +49,14 @@ public class KotlinApplicationReaction implements Reaction<KotlinApplication, Pr
                     run.getMainClass().set(mainClass);
                     return Unit.INSTANCE;
                 });
-                runTasks.add("jvmRun"); // registered by KGP when mainRun is used
+                // The Kotlin Gradle plugin registers `jvmRun` later; see `KotlinSupport.disableJvmRun`.
+                runTasks.add("jvmRun");
             }
             KmpJvmTesting testing = jvm.testing().getOrNull();
             if (testing != null) {
                 KotlinSupport.linkJvmTesting(context, kotlin, target, testing);
             }
-            // After the test suites: it sets every compilation's Java target.
+            // After the custom test suites exist; see `KotlinSupport.configureJvmTarget`.
             KotlinSupport.configureJvmTarget(target, jvm.jdkVersion().get());
         }
 
@@ -82,7 +81,7 @@ public class KotlinApplicationReaction implements Reaction<KotlinApplication, Pr
             }
             target.getBinaries().executable(executable ->
                     executable.entryPoint(macOsArm64.entryPoint().get()));
-            // KGP's conventional run task for the debug executable of this target.
+            // The run task that the Kotlin Gradle plugin registers for the debug executable of this target.
             runTasks.add("runDebugExecutableMacOsArm64");
         }
 

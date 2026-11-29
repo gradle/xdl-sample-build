@@ -6,11 +6,9 @@ import org.gradle.api.xdl.ReactionScope;
 import local.common.JvmSupport;
 
 /**
- * Reacts to the {@code kotlinJvmLibrary} root: applies the official Kotlin JVM
- * plugin plus java-library (which supplies the api configuration the shared
- * HasLibraryDependencies wiring expects). Toolchain, dependencies and test suites
- * all ride the shared trait reactions — kotlin-jvm applies java underneath, so
- * their hasPlugin gates pass.
+ * The root's reaction of a project whose root is {@link KotlinJvmLibrary}. It applies the Kotlin JVM and the
+ * {@code java-library} plugins. The trait reactions that configure the toolchain, the dependencies and the test suites
+ * wait for {@code java} or {@code java-library}.
  */
 public class KotlinJvmLibraryReaction implements Reaction<KotlinJvmLibrary, Project> {
 

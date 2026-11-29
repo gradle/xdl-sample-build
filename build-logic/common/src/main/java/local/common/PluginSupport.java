@@ -4,8 +4,8 @@ import org.gradle.api.GradleException;
 import org.gradle.api.Project;
 
 /**
- * Shared plugin handling for the non-root reactions of every ecosystem, hosted in
- * :common so every ecosystem plugin can use it.
+ * The helper with which a trait reaction waits for the plugin of the root's reaction. The root's reaction is the
+ * reaction bound to the root type of a project.
  */
 public final class PluginSupport {
 
@@ -13,10 +13,18 @@ public final class PluginSupport {
     }
 
     /**
-     * Runs {@code action} once the root's reaction applies {@code pluginId}. A non-root
-     * reaction applies no plugin itself, and it runs before the root's reaction, so it
-     * waits for the plugin. When no reaction applies the plugin, the configuration of
-     * the project fails once the project is evaluated.
+     * Runs {@code action} when the plugin {@code pluginId} is applied to {@code project}. A trait reaction calls it
+     * with the work that configures the plugin of the root's reaction.
+     *
+     * <p>At one node, the trait reactions run before the root's reaction, and the extension reactions run after it.
+     * When a trait reaction runs, the root's reaction has not applied its plugin yet.
+     *
+     * <p>When no reaction applies the plugin, the project fails after its evaluation. The failure message names
+     * {@code facadeName} as the trait that requires the plugin.
+     *
+     * <p>Deliberate: a trait reaction applies no plugin, so that only the root's reaction picks the plugins of a
+     * project. The roots that carry one trait can apply different plugins, such as {@code com.android.application}
+     * and {@code com.android.library}.
      */
     public static void whenPluginApplied(Project project, String pluginId, String facadeName, Runnable action) {
         project.getPluginManager().withPlugin(pluginId, plugin -> action.run());

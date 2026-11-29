@@ -2,6 +2,10 @@ package local.android
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The setup of Kotlin serialization in a project that activates {@code kotlinSerialization}, with the JSON runtime.
+ * See {@code KotlinSerializationReaction}.
+ */
 class AndroidKotlinSerializationIntegTest extends AbstractAndroidEcosystemTest {
 
     def "serializable class compiles with the serialization plugin"() {

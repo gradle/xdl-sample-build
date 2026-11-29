@@ -4,6 +4,10 @@ import local.common.AbstractEcosystemTest
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The targets of a Kotlin Multiplatform library, which {@code KotlinLibraryReaction} and the trait reaction of
+ * {@code HasKotlinLanguageVersion} configure.
+ */
 class KmpLibraryIntegTest extends AbstractEcosystemTest {
 
     @Override
@@ -69,10 +73,9 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         succeeds(":lib:compileKotlinJvm")
 
         then:
-        // Class-file major version 55 = Java 11.
         def classFile = projectDir.resolve("lib/build/classes/kotlin/jvm/main/org/example/Shared.class")
         def bytes = classFile.toFile().bytes
-        (bytes[6] << 8 | (bytes[7] & 0xff)) == 55
+        (bytes[6] << 8 | (bytes[7] & 0xff)) == 55 // the major version of a Java 11 class file
     }
 
     def "language version reaches the kotlin compilation"() {
@@ -98,7 +101,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         def result = succeeds(":lib:compileKotlinJvm")
 
         then:
-        // KGP warns about compiling with a deprecated language version — proof that 1.9 took effect.
+        // A warning that language version 1.9 is deprecated shows that the compilation uses it.
         result.output.contains("1.9")
         result.task(":lib:compileKotlinJvm").outcome == SUCCESS
     }
@@ -132,7 +135,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         tasks.output.contains("compileKotlinMacOsArm64")
 
         when:
-        // Declared-scope listing — no JS/native toolchain resolution needed.
+        // The test lists declared configurations, since Gradle lists those without a JS or native toolchain.
         def nodeDeps = succeeds(":lib:dependencies", "--configuration", "nodeJsMainImplementation")
         def nativeDeps = succeeds(":lib:dependencies", "--configuration", "macOsArm64MainImplementation")
 

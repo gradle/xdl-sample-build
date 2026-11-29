@@ -4,11 +4,16 @@ import local.common.AbstractEcosystemTest
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The build of a {@code javaLibrary}: the JUnit Jupiter default of its tests, the toolchain of its
+ * {@code javaVersion}, and the dependencies that its consumers compile against.
+ */
 class JavaLibraryIntegTest extends AbstractEcosystemTest {
 
     def "tests run with junit jupiter by default"() {
         given:
-        // No testing block anywhere — the unconditional ecosystem convention supplies junit.
+        // The script and the defaults of the settings write no `testing` block; see
+        // `JvmSupport.useJUnitJupiterByDefault` in `:common`.
         writeDefaultSettings(["lib"])
         file("lib/build.gradle.xdl", '''
             javaLibrary {}
@@ -118,7 +123,6 @@ class JavaLibraryIntegTest extends AbstractEcosystemTest {
               }
             }
             ''')
-        // Sees Core (api of lib) but must not see Util (implementation of lib).
         file("consumer/src/main/java/org/example/consumer/Consumer.java", '''
             package org.example.consumer;
 

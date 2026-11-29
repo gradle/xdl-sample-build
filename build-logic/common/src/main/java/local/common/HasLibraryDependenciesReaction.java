@@ -5,9 +5,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Maps a library component's dependencies onto the main sourceset's configurations.
- * Applies no plugin itself: api needs java-library, so the wiring waits until
- * the library root's reaction applies it.
+ * The reaction that adds the dependencies of a {@link HasLibraryDependencies} component to the configurations of
+ * the main source set. It waits for the {@code java-library} plugin; see {@link PluginSupport#whenPluginApplied}.
  */
 public class HasLibraryDependenciesReaction implements Reaction<HasLibraryDependencies, Project> {
 

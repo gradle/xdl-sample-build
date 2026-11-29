@@ -1,1 +1,1 @@
-# Keep rules specific to the Acme Store app.
+# The keep rules that the release build type of the Acme Store app gives R8. The app has no source code to keep.

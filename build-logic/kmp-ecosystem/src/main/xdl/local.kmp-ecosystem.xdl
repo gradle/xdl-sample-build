@@ -1,4 +1,3 @@
-// PluginDefaults descriptor — filename = plugin id. Registration + reactions only.
 plugin {
   displayName "KMP Ecosystem Experimental XDL Plugin"
   description "Experimental xdl project types for Kotlin and Kotlin Multiplatform components"

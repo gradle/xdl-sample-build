@@ -1,5 +1,9 @@
 package local.android
 
+/**
+ * The group and the version that the {@code HasGroupAndVersion} trait gives an Android project. See
+ * {@code HasGroupAndVersionReaction} in {@code :common}.
+ */
 class AndroidGroupAndVersionIntegTest extends AbstractAndroidEcosystemTest {
 
     def "group and version reach the project for android roots"() {

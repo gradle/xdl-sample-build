@@ -1,344 +1,332 @@
-// The Android ecosystem project types. Shared records and traits live in
-// :common (local.common).
+// The schema of the `local.android-ecosystem` plugin. The `local.common` package that it imports is the schema of
+// `:common`.
 package local.android
 
 import local.common
 import xdl.gradle.bootstrap
 
-// ── dependencies ──────────────────────────────────────────────────────────────
+// region Dependencies
 
-/// Application-side dependencies incl. the AGP lint configurations.
+/// The dependencies of an Android application, by configuration, with the lint configurations of the Android Gradle
+/// Plugin (AGP).
 record AndroidDependencies {
-  /// Dependencies the component's own code compiles and runs against.
+  /// The dependencies that the code of the application compiles and runs against.
   implementation: [DependencyDeclaration]?
-  /// Dependencies needed to compile but excluded from the APK/AAR —
-  /// annotations, or APIs provided at runtime by the platform.
+  /// The dependencies that the code compiles against only, and that the APK does not contain. Examples are
+  /// annotations, and APIs that the device provides at runtime.
   compileOnly: [DependencyDeclaration]?
-  /// Dependencies packaged for runtime only, invisible at compile time.
+  /// The dependencies that the APK contains for runtime only. The code does not compile against them.
   runtimeOnly: [DependencyDeclaration]?
-  /// Custom lint rule jars to run when this module's code is analyzed.
+  /// The jars of custom lint rules that lint runs on the code of this project.
   lintChecks: [DependencyDeclaration]?
-  /// Lint rule jars to package into the published artifact so they run in
-  /// consumers' lint analysis too.
+  /// The jars of lint rules that this project publishes, for the lint runs of its consumers.
   lintPublish: [DependencyDeclaration]?
 }
 
-/// Library flavor adds api. Fields duplicated — xdsl has no record inheritance.
+/// The dependencies of an Android library, by configuration, with the lint configurations of AGP.
 record AndroidLibraryDependencies {
-  /// Dependencies that are part of the library's public API: types from them
-  /// appear in the library's own signatures, so consumers get them on their
-  /// compile classpath too. Prefer `implementation` unless a type leaks.
+  /// The dependencies whose types appear in the public signatures of the library. Its consumers compile against
+  /// them too. Prefer `implementation` for a dependency whose types do not appear there.
   api: [DependencyDeclaration]?
-  /// Dependencies the library's own code compiles and runs against.
-  /// Not exported: consumers of the library do not see them at compile time.
+  /// The dependencies that the code of the library compiles and runs against. Its consumers do not compile against
+  /// them.
   implementation: [DependencyDeclaration]?
-  /// Dependencies needed to compile but excluded from the AAR — annotations,
-  /// or APIs provided at runtime by the platform.
+  /// The dependencies that the code compiles against only, and that the consumers of the library do not get.
+  /// Examples are annotations, and APIs that the device provides at runtime.
   compileOnly: [DependencyDeclaration]?
-  /// Dependencies packaged for runtime only, invisible at compile time.
+  /// The dependencies that the library uses at runtime only. Its code does not compile against them.
   runtimeOnly: [DependencyDeclaration]?
-  /// Custom lint rule jars to run when this module's code is analyzed.
+  /// The jars of custom lint rules that lint runs on the code of this project.
   lintChecks: [DependencyDeclaration]?
-  /// Lint rule jars to package into the AAR so they run in consumers' lint
-  /// analysis too.
+  /// The jars of lint rules that AGP packages into the AAR, for the lint runs of the consumers of the library.
   lintPublish: [DependencyDeclaration]?
 }
 
-/// Test scopes: androidImplementation -> androidTestImplementation.
+/// The dependencies of the tests of an Android project, by configuration.
 record AndroidTestingDependencies {
-  /// Dependencies for the local unit tests in `src/test`.
+  /// The dependencies of the local unit tests in `src/test`, in the `testImplementation` configuration.
   implementation: [DependencyDeclaration]?
-  /// Compile-time-only dependencies for the local unit tests.
+  /// The dependencies that the local unit tests compile against only, in the `testCompileOnly` configuration.
   compileOnly: [DependencyDeclaration]?
-  /// Runtime-only dependencies for the local unit tests.
+  /// The dependencies of the local unit tests for runtime only, in the `testRuntimeOnly` configuration.
   runtimeOnly: [DependencyDeclaration]?
-  /// Dependencies for the on-device instrumented tests in `src/androidTest`.
+  /// The dependencies of the instrumented tests in `src/androidTest`, which run on a device, in the
+  /// `androidTestImplementation` configuration.
   androidImplementation: [DependencyDeclaration]?
 }
+// endregion
 
-// ── build types ───────────────────────────────────────────────────────────────
+// region Build types
 
-/// Code shrinking and obfuscation via R8.
+/// The code shrinking and obfuscation of a build type, by R8.
 record Minify {
-  /// Runs R8 on this build type: unused code is stripped and names are
-  /// obfuscated according to the build type's proguard files. Typically
-  /// enabled for `release` only — debugging minified code is painful.
-  enabled: Bool?                      // reaction convention: false
+  /// Whether R8 shrinks and obfuscates the code of this build type, by the keep rules of its ProGuard files. Off
+  /// when omitted. Builds usually turn it on for `release` only, since minified code is harder to debug.
+  enabled: Bool?
 }
 
-/// Configuration for one AGP build type.
+/// The configuration of one build type of AGP.
 record AndroidBuildType {
-  /// Dependencies wired only into this build type — e.g. an in-memory fake
-  /// for debug, or a crash reporter for release only.
-  dependencies: BasicDependencies?       // -> <type>Implementation etc.
-  /// R8 shrinking/obfuscation for this build type.
+  /// The dependencies of this build type only, in its configurations, such as `debugImplementation` for `debug`.
+  /// Examples are an in-memory fake for `debug`, and a crash reporter for `release`.
+  dependencies: BasicDependencies?
+  /// The shrinking and obfuscation of this build type by R8.
   minify: Minify?
-  /// This module's own keep-rule files, as project-relative paths, e.g.
-  /// ["proguard-rules.pro"]. Only consulted when minify is enabled.
-  proguardFiles: [String]?               // project-relative paths
-  /// Names of rule files bundled with AGP to start from — most builds want
-  /// ["proguard-android-optimize.txt"] (or "proguard-android.txt" to skip
-  /// optimization). Only consulted when minify is enabled.
-  defaultProguardFiles: [String]?        // names resolved via android.getDefaultProguardFile
+  /// The keep rule files of this project, as paths relative to the project directory, such as
+  /// `["proguard-rules.pro"]`. R8 reads them only when `minify` is enabled.
+  proguardFiles: [String]?
+  /// The names of the rule files that AGP ships, to start from, such as `["proguard-android-optimize.txt"]`. R8
+  /// reads them only when `minify` is enabled.
+  defaultProguardFiles: [String]?
 }
 
-/// The two AGP build types, as static slots.
+/// The `debug` and `release` build types, which AGP creates in every Android application and library.
 record AndroidBuildTypes {
-  /// The debuggable development build type.
+  /// The debuggable build type, for development.
   debug: AndroidBuildType?
-  /// The build type shipped to users; the usual place for minify + proguard.
+  /// The build type that ships to users, and the usual place for `minify` and the ProGuard files.
   release: AndroidBuildType?
 }
+// endregion
 
-// ── testing ───────────────────────────────────────────────────────────────────
+// region Testing
 
-/// Options for the local (on-JVM) unit tests.
+/// The options of the local unit tests, which run on the JVM.
 record TestOptions {
-  /// Makes Android resources, assets, and the manifest available to unit
-  /// tests — required by Robolectric.
-  includeAndroidResources: Bool?      // convention false
-  /// Makes unmocked `android.jar` methods return type defaults (null, 0,
-  /// false) instead of throwing. A blunt instrument: prefer mocking, and
-  /// reach for this only when legacy code touches the framework incidentally.
-  returnDefaultValues: Bool?          // convention false
+  /// Whether the local unit tests can read the Android resources, the assets and the manifest, which Robolectric
+  /// requires. Off when omitted. In a project that activates `compose`, it is on whatever its value.
+  includeAndroidResources: Bool?
+  /// Whether a method of `android.jar` that a unit test does not mock returns the default value of its type instead
+  /// of throwing. Examples are null, 0 and false. Off when omitted. Prefer mocks, and turn it on only when legacy
+  /// code calls Android methods that the test does not check.
+  returnDefaultValues: Bool?
 }
 
-/// Local unit-test configuration for an android component.
+/// The tests of an Android project.
 record AndroidTesting {
-  /// Dependencies for unit tests (`src/test`) and instrumented tests
-  /// (`src/androidTest`). Android unit tests run on JUnit 4, so a typical
-  /// setup is `implementation ["junit:junit:4.13.2"]`.
+  /// The dependencies of the local unit tests in `src/test` and of the instrumented tests in `src/androidTest`. A
+  /// typical setup is `implementation ["junit:junit:4.13.2"]`, since Android unit tests run on JUnit 4.
   dependencies: AndroidTestingDependencies?
-  /// Unit-test execution options.
+  /// The options of the local unit tests.
   testOptions: TestOptions?
-  /// Fails a test task that discovers no tests — catches suites silently
-  /// dropped by misconfiguration. Disable for modules that legitimately have
-  /// no tests yet.
-  failOnNoDiscoveredTests: Bool?      // convention true
+  /// Whether a unit test task fails when the project has test sources but the task discovers no tests. It catches
+  /// tests that a misconfiguration drops. On when omitted. Turn it off for a project whose test sources hold no
+  /// tests.
+  failOnNoDiscoveredTests: Bool?
 }
+// endregion
 
-// ── lint ──────────────────────────────────────────────────────────────────────
+// region Lint
 
-/// Lint reporting options.
+/// The lint reports of an Android project.
 record Lint {
-  /// Also writes the machine-readable XML report, for CI tooling that
-  /// ingests lint results.
-  xmlReport: Bool?                    // convention false
-  /// Analyzes this module's dependencies as part of its own lint run, so
-  /// issues in depended-on modules surface here. Slower but thorough —
-  /// typically enabled on the app module only.
-  checkDependencies: Bool?            // convention false
+  /// Whether lint writes its XML report, for the CI tools that read lint results. Off when a `lint` block omits it.
+  /// Without a `lint` block, AGP writes the XML report.
+  xmlReport: Bool?
+  /// Whether the lint run of this project also analyzes the projects that it depends on, and reports their issues
+  /// here. It is slower and more thorough. Builds usually turn it on in the application project only. Off when
+  /// omitted.
+  checkDependencies: Bool?
 }
+// endregion
 
-// ── kotlin-family feature extensions ──────────────────────────────────────────
+// region Desugaring and feature extensions
 
-/// Core library desugaring: makes newer JDK APIs (java.time, streams,
-/// java.util.function, ...) usable on old Android API levels by rewriting
-/// them at build time.
+/// Core library desugaring, which makes newer JDK APIs, such as `java.time` or streams, usable on older Android API
+/// levels. AGP rewrites their calls at build time.
 record Desugaring {
-  /// When omitted, desugaring enables automatically whenever `jdkVersion` is
-  /// above 8 — set `false` to opt out despite a modern JDK target.
+  /// Whether core library desugaring is on. When omitted, it is on when `jdkVersion` is above 8. Set it to `false`
+  /// to turn it off with a newer `jdkVersion`.
   enabled: Bool?
-  /// The desugared-library version (`com.android.tools:desugar_jdk_libs`).
-  libVersion: String?                    // convention 2.1.5 (com.android.tools:desugar_jdk_libs)
+  /// The version of the desugared library, `com.android.tools:desugar_jdk_libs`. When omitted, it is 2.1.5.
+  libVersion: String?
 }
 
-/// Kotlin serialization, as an opt-in feature: activating
-/// `kotlinSerialization { … }` applies the compiler plugin that generates
-/// serializers for `@Serializable` classes.
+/// Kotlin serialization, as an opt-in feature. Activating `kotlinSerialization {}` applies the Kotlin compiler
+/// plugin that generates serializers for `@Serializable` classes.
 extension KotlinSerialization for AndroidSoftware {
   kotlinSerialization {
-    /// The kotlinx-serialization runtime version used for the JSON artifact.
-    version: String?                       // runtime version, convention 1.9.0
-    /// Also adds the `kotlinx-serialization-json` runtime, for the common case
-    /// of serializing to and from JSON.
-    jsonEnabled: Bool?                     // convention false; adds kotlinx-serialization-json
+    /// The version of the `kotlinx-serialization-json` runtime that `jsonEnabled` adds. When omitted, it is 1.9.0.
+    version: String?
+    /// Whether `implementation` gets the `kotlinx-serialization-json` runtime, for serialization to and from JSON.
+    /// Off when omitted.
+    jsonEnabled: Bool?
   }
 }
 
-/// Jetpack Compose, as an opt-in feature: activating `compose {}` wires the
-/// Compose compiler plugin, the Compose BOM, and the ui-tooling/preview
-/// artifacts — so Compose dependencies can be declared without versions, e.g.
-/// `implementation ["androidx.compose.ui:ui"]`.
+/// Jetpack Compose, as an opt-in feature. Activating `compose {}` applies the Compose compiler plugin, and adds the
+/// Compose BOM and the `ui-tooling` and `ui-tooling-preview` artifacts. It also turns on
+/// [TestOptions.includeAndroidResources]. A build author can then declare a Compose dependency without a version,
+/// such as `implementation ["androidx.compose.ui:ui"]`.
 extension Compose for AndroidSoftware {
   compose {
-    /// Directory the Compose compiler writes its per-module metrics to
-    /// (JSON with composable/skippability counts), resolved against the
-    /// project directory, e.g. "build/compose-metrics". Setting a
-    /// destination is what enables metrics.
+    /// The directory, relative to the project directory, where the Compose compiler writes its metrics, such as
+    /// `"build/compose-metrics"`. The metrics are JSON counts of the composables and of their skippability. The
+    /// compiler writes no metrics when it is omitted.
     metricsDestination: String?
-    /// Directory the Compose compiler writes its readable reports to
-    /// (per-composable skippability/restartability listings), resolved
-    /// against the project directory. Setting a destination is what
-    /// enables reports.
+    /// The directory, relative to the project directory, where the Compose compiler writes its reports. The reports
+    /// list the skippability and the restartability of each composable. The compiler writes no reports when it is
+    /// omitted.
     reportsDestination: String?
-    /// A stability configuration file declaring external classes the
-    /// compiler should treat as stable, resolved against the project
-    /// directory, e.g. "compose-stability.conf".
+    /// The stability configuration file, relative to the project directory, such as `"compose-stability.conf"`. It
+    /// lists the external classes that the compiler treats as stable.
     stabilityConfigurationFile: String?
-    /// Strong skipping: composables with unstable parameters also become
-    /// skippable. The compiler's own default is on — set `false` to opt out.
+    /// Whether strong skipping is on, which makes composables with unstable parameters skippable too. When omitted,
+    /// the compiler turns it on.
     strongSkipping: Bool?
-    /// Optimizes the groups generated around non-skipping composables.
-    /// The compiler's own default is off.
+    /// Whether the compiler optimizes the groups that it generates around composables that do not skip. When
+    /// omitted, the compiler leaves it off.
     nonSkippingGroupOptimization: Bool?
-    /// Embeds source information for tooling (layout inspection, previews).
-    /// The compiler's own default is on — set `false` to strip it.
+    /// Whether the compiler embeds source information for tools, such as the layout inspector and previews. When
+    /// omitted, the compiler embeds it.
     includeSourceInformation: Bool?
   }
 }
 
-/// Hilt dependency injection, as an opt-in feature: activating `hilt {}`
-/// applies Hilt and KSP and adds the runtime and compiler, so
-/// `@HiltAndroidApp` / `@Inject` annotations are processed without further
-/// setup.
+/// Hilt dependency injection, as an opt-in feature. Activating `hilt {}` applies the Hilt Gradle plugin and Kotlin
+/// Symbol Processing (KSP), and adds the Hilt runtime and compiler. KSP then processes the `@HiltAndroidApp` and
+/// `@Inject` annotations with no further setup.
 extension Hilt for AndroidSoftware {
   hilt {
-    /// Aggregates the transitive classpath's Hilt/Dagger annotations in a
-    /// dedicated task (`hiltAggregateDeps<Variant>`), keeping annotation
-    /// processing incremental and shareable. Hilt's own default; set `false`
-    /// only to fall back to compile-classpath aggregation when the task
-    /// causes classpath issues.
+    /// Whether Hilt aggregates the Hilt and Dagger annotations of the classpath in a task of its own,
+    /// `hiltAggregateDeps<Variant>`. The task keeps annotation processing incremental. Set it to `false` only when
+    /// the task causes classpath problems. Hilt then aggregates the annotations on the compile classpath.
     enableAggregatingTask: Bool = true
   }
 }
 
-/// Room persistence, as an opt-in feature: activating `room { … }` applies
-/// Room and KSP and adds the runtime, ktx, and compiler artifacts, so
-/// `@Entity` / `@Dao` / `@Database` classes are processed without further
-/// setup.
+/// Room persistence, as an opt-in feature. Activating `room {}` applies the Room plugin and Kotlin Symbol Processing
+/// (KSP), and adds the Room runtime, KTX and compiler artifacts. KSP then processes the `@Entity`, `@Dao` and
+/// `@Database` classes with no further setup. Room generates Kotlin code.
 extension Room for AndroidSoftware {
   room {
-    /// The Room runtime/compiler version.
-    version: String?                       // runtime/compiler version, convention 2.8.4
-    /// Directory where Room exports a JSON schema per database version, as a
-    /// project-relative path like "schemas". Commit the exported files: they
-    /// are the history auto-migrations are computed from.
-    schemaDirectory: String?               // exported schema location (auto-migrations)
+    /// The version of the Room runtime, KTX and compiler artifacts. When omitted, it is 2.8.4.
+    version: String?
+    /// The directory, relative to the project directory, where Room exports a JSON schema for each database
+    /// version, such as `"schemas"`. Commit the exported files, since Room computes auto-migrations from them.
+    schemaDirectory: String?
   }
 }
+// endregion
 
-// ── view/data binding ─────────────────────────────────────────────────────────
+// region View binding and data binding
 
-/// View binding: generates a typed binding class per XML layout, replacing
-/// `findViewById` with compile-time-safe view references.
+/// View binding, which generates a binding class for each XML layout. Its typed view references replace
+/// `findViewById`.
 record ViewBinding {
-  /// Turns view-binding class generation on.
+  /// Whether AGP generates the view binding classes. Off when omitted.
   enabled: Bool?
 }
 
-/// Data binding: layout expressions bound to observable data. Heavier than
-/// view binding — prefer view binding unless layouts contain binding
-/// expressions.
+/// Data binding, which binds layout expressions to observable data. Unlike view binding, it runs an annotation
+/// processor at build time. Prefer view binding unless the layouts contain binding expressions.
 record DataBinding {
-  /// Turns data-binding processing on.
+  /// Whether AGP processes data binding. Off when omitted.
   enabled: Bool?
 }
+// endregion
 
-// ── the shared android surface ────────────────────────────────────────────────
+// region Shared Android properties
 
-/// Everything shared by androidLibrary and androidApplication.
-/// `dependencies` is deliberately NOT here: the library needs the api-bearing
-/// record, so each root declares its own.
+// Deliberate: `dependencies` is on each root and not on this trait. The library takes `AndroidLibraryDependencies`,
+// with `api`, and the application takes `AndroidDependencies`.
+/// The properties that `androidLibrary` and `androidApplication` share.
 trait AndroidSoftware {
-  /// The component's namespace: the Kotlin/Java package of the generated `R`
-  /// and `BuildConfig` classes, e.g. "org.example.feature.login".
+  /// The namespace of this project, the Kotlin or Java package of its generated `R` and `BuildConfig` classes, such
+  /// as `"org.example.feature.login"`.
   namespace: String?
-  /// The Android API level compiled against, e.g. `36`. Determines which
-  /// platform APIs the code can see; the matching platform must be installed
-  /// in (or downloadable to) the SDK.
+  /// The Android API level that the code compiles against, such as `36`. It sets which platform APIs the code can
+  /// call. The Android SDK must hold the matching platform, or AGP must be able to download it.
   compileSdk: Int?
-  /// The lowest Android API level the component supports; devices below it
-  /// cannot install the app.
-  minSdk: Int?                           // convention 21
-  /// The API level the component is tested against; the platform applies
-  /// compatibility behavior on newer devices. Applications only — AGP no
-  /// longer models targetSdk for libraries.
-  targetSdk: Int?                        // wired only where AGP still supports it (applications)
-  /// The JDK used for compilation: source/target compatibility for Java and
-  /// the Kotlin jvmTarget. Required, with no default; most builds supply it
-  /// once for every project as a settings default:
+  /// The lowest Android API level that this project supports. When omitted, it is 21.
+  minSdk: Int?
+  /// The Android API level that the app is tested against. On a device with a newer level, the platform applies
+  /// compatibility behaviors. An Android library ignores it, since AGP has no target API level for a library.
+  targetSdk: Int?
+  /// The Java version that the Java and Kotlin code compiles for. It sets the source and target compatibility of
+  /// Java, and the JVM target of Kotlin. It is required, and the plugin gives it no value. Most builds set it once
+  /// for every project with a settings default:
   ///
   ///     defaults [
   ///       AndroidSoftware { jdkVersion 17 }
   ///     ]
-  jdkVersion: Int                        // REQUIRED — no default anywhere
-  /// Renders vector drawables through the support library on pre-API-21
-  /// devices instead of generating PNGs at build time.
-  vectorDrawablesUseSupportLibrary: Bool?   // convention false
-  /// Per-build-type configuration (debug/release).
+  jdkVersion: Int
+  /// Whether the support library renders the vector drawables on devices below API level 21, instead of PNG files
+  /// that the build generates. Off when omitted.
+  vectorDrawablesUseSupportLibrary: Bool?
+  /// The configuration of the `debug` and `release` build types.
   buildTypes: AndroidBuildTypes?
-  /// Local unit-test configuration.
+  /// The configuration of the tests.
   testing: AndroidTesting?
-  /// Lint reporting options.
+  /// The lint reports of this project.
   lint: Lint?
-  /// Newer-JDK APIs on old API levels; auto-enabled when jdkVersion > 8.
+  /// Core library desugaring, for newer JDK APIs on older Android API levels. It is on when `jdkVersion` is above
+  /// 8, also without this block.
   coreLibraryDesugaring: Desugaring?
 }
+// endregion
 
-// ── roots ─────────────────────────────────────────────────────────────────
+// region Roots
 
 /// A library implemented for Android devices, packaged as an AAR.
 root AndroidLibrary with AndroidSoftware & HasGroupAndVersion & Defaults {
   androidLibrary {
-    /// The library's dependencies; use `api` for types that appear in its
-    /// public signatures.
+    /// The dependencies of the library. Use `api` for a dependency whose types appear in its public signatures.
     dependencies: AndroidLibraryDependencies?
-    /// Keep-rule files packaged into the AAR and applied when a CONSUMING
-    /// application minifies — how a library protects its own entry points
-    /// from R8, e.g. ["consumer-rules.pro"].
+    /// The keep rule files that the AAR contains, as paths relative to the project directory, such as
+    /// `["consumer-rules.pro"]`. R8 applies them when an application that consumes the library minifies its code.
+    /// With them, a library protects its entry points from R8.
     consumerProguardFiles: [String]?
-    /// Generates the `BuildConfig` class. Off by default: most libraries
-    /// don't need it, and skipping it speeds up builds.
-    buildConfig: Bool?                // convention false (AGP default)
+    /// Whether AGP generates the `BuildConfig` class. AGP does not generate it when it is omitted.
+    buildConfig: Bool?
   }
 }
 
 /// An application implemented for Android devices, packaged as an APK.
 root AndroidApplication with AndroidSoftware & HasGroupAndVersion & Defaults {
   androidApplication {
-    /// The application's dependencies.
+    /// The dependencies of the application.
     dependencies: AndroidDependencies?
-    /// The application's identity on devices and in stores, e.g.
-    /// "org.example.todo". Independent of `namespace` (the code package):
-    /// changing it later effectively publishes a different app.
+    /// The identity of the application on devices and in app stores, such as `"org.example.todo"`. It is
+    /// independent of `namespace`, the package of the code. Changing it later publishes a different app.
     applicationId: String?
-    /// The user-visible version string, e.g. "2.5.0".
+    /// The version name that users see, such as `"2.5.0"`.
     versionName: String?
-    /// The monotonically increasing integer stores and devices compare to
-    /// decide whether an APK is an upgrade. Bump it for every release.
+    /// The integer that app stores and devices compare, to check whether an APK is an upgrade. Increase it for
+    /// every release.
     versionCode: Int?
-    /// Typed binding classes for XML layouts.
+    /// The view binding of the XML layouts.
     viewBinding: ViewBinding?
-    /// Layout-expression data binding.
+    /// The data binding of the XML layouts.
     dataBinding: DataBinding?
   }
 }
 
-/// A standalone instrumented-test module — deliberately NOT AndroidSoftware;
-/// com.android.test supports only the basic dependency scopes.
+// Deliberate: this root does not carry `AndroidSoftware`, because the `com.android.test` plugin of the Android
+// Gradle Plugin supports only the basic dependency scopes.
+/// A standalone project of instrumented tests, which AGP packages as a test APK that runs against an application.
 root AndroidTest with HasGroupAndVersion & Defaults {
   androidTest {
-    /// The Kotlin/Java package of this test module's generated classes.
+    /// The namespace of this test project, the Kotlin or Java package of its generated classes.
     namespace: String?
-    /// The Android API level compiled against, e.g. `36`.
+    /// The Android API level that the code compiles against, such as `36`.
     compileSdk: Int?
-    /// The lowest API level the test APK supports.
-    minSdk: Int?                           // convention 21
-    /// The API level the tests are targeted at.
+    /// The lowest Android API level that the test APK supports. When omitted, it is 21.
+    minSdk: Int?
+    /// The Android API level that the tests target.
     targetSdk: Int?
-    /// The JDK used for compilation. Required; unlike the other android
-    /// roots this is a block-local property, so an `AndroidSoftware`
-    /// settings default does not reach it — set it here.
+    /// The Java version that the Java and Kotlin code compiles for. It is required. An `AndroidSoftware` settings
+    /// default does not set it, since this root does not carry [AndroidSoftware].
     jdkVersion: Int
-    /// Generates the `BuildConfig` class for the test sources.
+    /// Whether AGP generates the `BuildConfig` class. AGP does not generate it when it is omitted.
     buildConfig: Bool?
-    /// Dependencies of the test APK — the instrumented tests are this
-    /// module's MAIN sources (`src/main`), not a `src/androidTest` tree.
+    /// The dependencies of the test APK. The instrumented tests of this project are its main sources, in
+    /// `src/main`, and not in `src/androidTest`.
     dependencies: BasicDependencies?
-    /// Test execution options.
+    /// The options of the local unit tests of this project.
     testOptions: TestOptions?
-    /// The project this module's instrumented tests run against, e.g. ":app".
+    /// The path of the project that the instrumented tests run against, such as `":app"`.
     targetProjectPath: String
   }
 }
+// endregion

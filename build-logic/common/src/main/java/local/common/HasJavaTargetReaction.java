@@ -7,9 +7,8 @@ import org.gradle.api.xdl.ReactionScope;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
 
 /**
- * Shared wiring for every single-target component: the toolchain follows
- * {@code javaVersion}. Applies no plugin itself: the wiring waits until the
- * root's reaction applies java.
+ * The reaction that sets the language version of the Java toolchain of a {@link HasJavaTarget} component to its
+ * {@code javaVersion}. It waits for the {@code java} plugin; see {@link PluginSupport#whenPluginApplied}.
  */
 public class HasJavaTargetReaction implements Reaction<HasJavaTarget, Project> {
 

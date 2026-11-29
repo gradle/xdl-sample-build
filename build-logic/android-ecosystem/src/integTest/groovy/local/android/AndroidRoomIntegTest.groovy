@@ -2,6 +2,9 @@ package local.android
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The setup of Room in a project that activates {@code room}, with a schema directory. See {@code RoomReaction}.
+ */
 class AndroidRoomIntegTest extends AbstractAndroidEcosystemTest {
 
     def "room entity and dao compile and the schema directory is honored"() {
@@ -53,11 +56,10 @@ class AndroidRoomIntegTest extends AbstractAndroidEcosystemTest {
 
         then:
         result.task(":lib:assembleDebug").outcome == SUCCESS
-        // KSP generated the room implementation.
+        // The Room compiler generated this class, through Kotlin Symbol Processing.
         findClassFile("lib", "NotesDatabase_Impl") != null
 
         and:
-        // Exported schema landed in the configured directory.
         def schemas = projectDir.resolve("lib/schemas").toFile()
         schemas.exists()
         !schemas.listFiles().toList().empty

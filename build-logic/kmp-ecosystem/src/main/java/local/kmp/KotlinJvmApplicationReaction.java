@@ -6,9 +6,9 @@ import org.gradle.api.xdl.ReactionScope;
 import local.common.JvmSupport;
 
 /**
- * Reacts to the {@code kotlinJvmApplication} root: applies the official
- * application and Kotlin JVM plugins. Main class, jvm arguments, toolchain,
- * dependencies and test suites all ride the shared trait reactions.
+ * The root's reaction of a project whose root is {@link KotlinJvmApplication}. It applies the {@code application}
+ * and the Kotlin JVM plugins. The trait reactions that configure the main class, the JVM arguments, the toolchain, the
+ * dependencies and the test suites wait for {@code application} or {@code java}.
  */
 public class KotlinJvmApplicationReaction implements Reaction<KotlinJvmApplication, Project> {
 

@@ -1,7 +1,7 @@
 plugins {
     id 'java-gradle-plugin'
     id 'xdl-gradle-plugin'
-    id 'groovy' // for Spock testing
+    id 'groovy' // compiles the Spock specifications of `integTest`
 }
 
 repositories {
@@ -9,10 +9,10 @@ repositories {
 }
 
 dependencies {
-    // Two roles: schema composition for codegen (local.common
-    // types) AND the compiled facade classes the reactions compile against.
+    // The schema of `local.common`, which `kmp-ecosystem.xdls` imports, and its facades, which the facades of this
+    // project extend and return. The reactions also call `JvmSupport` and `PluginSupport`.
     api project(':common')
-    // The reactions apply and configure the official Kotlin plugins.
+    // The reactions apply and configure the Kotlin JVM and the Kotlin Multiplatform plugins.
     implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21'
 }
 
@@ -26,11 +26,11 @@ testing {
             }
             targets.all {
                 testTask.configure {
-                    // The scaffolded test builds are .gradle.xdl scripts, so they must run
-                    // the same xdl-enabled distribution that is running this build.
+                    // The builds that the integration tests run use the Gradle distribution that runs this build,
+                    // since that distribution reads `.gradle.xdl` scripts.
                     systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
-                    // The plugin under test resolves as a real included build (the whole
-                    // multi-project build-logic build).
+                    // Those builds include `build-logic`, the build of this project, to build the plugin under test
+                    // from its sources.
                     systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
                 }
             }

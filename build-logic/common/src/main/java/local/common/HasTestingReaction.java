@@ -5,8 +5,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Configures the declared test suites: junit version and per-suite dependencies.
- * Applies no plugin itself: the wiring waits until the root's reaction applies java.
+ * The reaction that configures the test suites of a {@link HasTesting} component. It waits for the {@code java}
+ * plugin; see {@link PluginSupport#whenPluginApplied}.
  */
 public class HasTestingReaction implements Reaction<HasTesting, Project> {
 
