@@ -9,14 +9,16 @@ kotlinJvmApplication {
       { project ":shared:api-contract" },
       { project ":server:platform:persistence" },
       { project ":server:platform:messaging" },
-      { project ":shared:logging" }
+      { project ":shared:logging" },
     ]
-    runtimeOnly ["ch.qos.logback:logback-classic:1.5.16"]
+    runtimeOnly [
+      "ch.qos.logback:logback-classic:1.5.16",
+    ]
   }
   testing {
     suites [
       test: jupiterSuite {},
-      integTest: {}
+      integTest: {},
     ]
   }
 }

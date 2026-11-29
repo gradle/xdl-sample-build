@@ -54,6 +54,7 @@ record AndroidTestingDependencies {
   /// `androidTestImplementation` configuration.
   androidImplementation: [DependencyDeclaration]?
 }
+
 // endregion
 
 // region Build types
@@ -87,6 +88,7 @@ record AndroidBuildTypes {
   /// The build type that ships to users, and the usual place for `minify` and the ProGuard files.
   release: AndroidBuildType?
 }
+
 // endregion
 
 // region Testing
@@ -114,6 +116,7 @@ record AndroidTesting {
   /// tests.
   failOnNoDiscoveredTests: Bool?
 }
+
 // endregion
 
 // region Lint
@@ -128,6 +131,7 @@ record Lint {
   /// omitted.
   checkDependencies: Bool?
 }
+
 // endregion
 
 // region Desugaring and feature extensions
@@ -207,6 +211,7 @@ extension Room for AndroidSoftware {
     schemaDirectory: String?
   }
 }
+
 // endregion
 
 // region View binding and data binding
@@ -224,6 +229,7 @@ record DataBinding {
   /// Whether AGP processes data binding. Off when omitted.
   enabled: Bool?
 }
+
 // endregion
 
 // region Shared Android properties
@@ -264,6 +270,7 @@ trait AndroidSoftware {
   /// 8, also without this block.
   coreLibraryDesugaring: Desugaring?
 }
+
 // endregion
 
 // region Roots
@@ -329,4 +336,5 @@ root AndroidTest with HasGroupAndVersion & Defaults {
     targetProjectPath: String
   }
 }
+
 // endregion

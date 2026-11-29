@@ -5,8 +5,10 @@ javaApplication {
       "com.fasterxml.jackson.core:jackson-databind:2.18.2",
       { project ":shared:model" },
       { project ":server:platform:messaging" },
-      { project ":shared:logging" }
+      { project ":shared:logging" },
     ]
-    runtimeOnly ["ch.qos.logback:logback-classic:1.5.16"]
+    runtimeOnly [
+      "ch.qos.logback:logback-classic:1.5.16",
+    ]
   }
 }

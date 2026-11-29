@@ -8,13 +8,15 @@ kotlinJvmApplication {
       { project ":shared:model" },
       { project ":shared:api-contract" },
       { project ":server:platform:persistence" },
-      { project ":shared:logging" }
+      { project ":shared:logging" },
     ]
-    runtimeOnly ["ch.qos.logback:logback-classic:1.5.16"]
+    runtimeOnly [
+      "ch.qos.logback:logback-classic:1.5.16",
+    ]
   }
   testing {
     suites [
-      test: jupiterSuite {}
+      test: jupiterSuite {},
     ]
   }
 }

@@ -2,7 +2,6 @@ package local.kmp
 
 // The schema of the `local.kmp-ecosystem` plugin, for Kotlin JVM and Kotlin Multiplatform (KMP) components. It
 // imports the records and traits that the ecosystem plugins share from `local.common`, in `build-logic/common`.
-
 import local.common
 import xdl.gradle.bootstrap
 
@@ -15,6 +14,7 @@ trait HasKotlinLanguageVersion {
   /// applies.
   languageVersion: String?
 }
+
 // endregion
 
 // region Tests of a KMP jvm target
@@ -42,6 +42,7 @@ record KmpJvmTesting {
   /// A custom suite named `functionalTest`, which the `suiteFunctionalTestTest` task runs.
   functionalTest: KmpTestSuite?
 }
+
 // endregion
 
 // region Targets of a KMP library
@@ -86,6 +87,7 @@ record KmpLibraryTargets {
   /// The target that builds the library as a native macOS arm64 klib.
   macOsArm64: KmpLibraryNativeTarget?
 }
+
 // endregion
 
 // region Targets of a KMP application
@@ -134,26 +136,33 @@ record KmpApplicationTargets {
   /// `runDebugExecutableMacOsArm64` task runs.
   macOsArm64: KmpApplicationNativeTarget?
 }
+
 // endregion
 
 // region Roots
 
 /// A Kotlin library for one Java version, with its sources in `src/main/kotlin`.
-root KotlinJvmLibrary with HasJavaTarget & HasLibraryDependencies
-    & HasTesting & HasGroupAndVersion & Defaults {
+root KotlinJvmLibrary with HasJavaTarget &
+  HasLibraryDependencies &
+  HasTesting &
+  HasGroupAndVersion &
+  Defaults {
   kotlinJvmLibrary {}
 }
 
 /// A Kotlin application for one Java version, with its sources in `src/main/kotlin`. The `run` task runs it.
-root KotlinJvmApplication with HasJavaTarget & HasJvmApplication
-    & HasApplicationDependencies & HasTesting & HasGroupAndVersion & Defaults {
+root KotlinJvmApplication with HasJavaTarget &
+  HasJvmApplication &
+  HasApplicationDependencies &
+  HasTesting &
+  HasGroupAndVersion &
+  Defaults {
   kotlinJvmApplication {}
 }
 
 /// A Kotlin Multiplatform library. The build compiles its common code, in `src/commonMain/kotlin`, for each target
 /// that it declares.
-root KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion
-    & Defaults {
+root KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion & Defaults {
   kotlinLibrary {
     /// The dependencies of the common code, the `commonMain` source set, which every target has too. Declare the
     /// dependencies of one target only in the block of that target.
@@ -166,8 +175,7 @@ root KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion
 /// A Kotlin Multiplatform application. The build compiles its common code, in `src/commonMain/kotlin`, for each
 /// target that it declares. The `runAll` task runs the application on each target that can run it
 /// ([KmpApplicationTargets]).
-root KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion
-    & Defaults {
+root KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion & Defaults {
   kotlinApplication {
     /// The dependencies of the common code, the `commonMain` source set, which every target has too. Declare the
     /// dependencies of one target only in the block of that target.
@@ -176,4 +184,5 @@ root KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion
     targets: KmpApplicationTargets
   }
 }
+
 // endregion

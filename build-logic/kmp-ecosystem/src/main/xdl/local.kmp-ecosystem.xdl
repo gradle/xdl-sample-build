@@ -2,16 +2,16 @@ plugin {
   displayName "KMP Ecosystem Experimental XDL Plugin"
   description "Experimental xdl project types for Kotlin and Kotlin Multiplatform components"
   reactions [
-    :local.kmp.KotlinJvmLibraryReaction
-    :local.kmp.KotlinJvmApplicationReaction
-    :local.kmp.KotlinLibraryReaction
-    :local.kmp.KotlinApplicationReaction
-    :local.kmp.HasKotlinLanguageVersionReaction
-    :local.common.HasJavaTargetReaction
-    :local.common.HasJvmApplicationReaction
-    :local.common.HasLibraryDependenciesReaction
-    :local.common.HasApplicationDependenciesReaction
-    :local.common.HasTestingReaction
-    :local.common.HasGroupAndVersionReaction
+    :local.kmp.KotlinJvmLibraryReaction,
+    :local.kmp.KotlinJvmApplicationReaction,
+    :local.kmp.KotlinLibraryReaction,
+    :local.kmp.KotlinApplicationReaction,
+    :local.kmp.HasKotlinLanguageVersionReaction,
+    :local.common.HasJavaTargetReaction,
+    :local.common.HasJvmApplicationReaction,
+    :local.common.HasLibraryDependenciesReaction,
+    :local.common.HasApplicationDependenciesReaction,
+    :local.common.HasTestingReaction,
+    :local.common.HasGroupAndVersionReaction,
   ]
 }

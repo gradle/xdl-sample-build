@@ -4,11 +4,11 @@ jvmApplication {
   dependencies {
     implementation [
       "com.squareup.okhttp3:okhttp:4.12.0",
-      { project ":shared:api-contract" }
+      { project ":shared:api-contract" },
     ]
   }
   targets [
     17: {},
-    21: {}
+    21: {},
   ]
 }

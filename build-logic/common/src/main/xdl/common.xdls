@@ -9,7 +9,7 @@ package local.common
 ///     implementation [
 ///       "org.apache.commons:commons-text:1.11.0",  // module coordinates
 ///       :utilities,                                // a child of the root project, by name
-///       { project ":ui:widgets" }                  // a project, by path
+///       { project ":ui:widgets" },                 // a project, by path
 ///     ]
 ///
 /// A symbol `:name` names the project `:name`, a child of the root project. Use the record form for a project
@@ -50,6 +50,7 @@ record LibraryDependencies {
   /// implementations that the code loads by reflection or with a service loader.
   runtimeOnly: [DependencyDeclaration]?
 }
+
 // endregion
 
 // region Testing
@@ -68,6 +69,7 @@ record JvmTestSuite {
   /// The dependencies of this suite only. The suite already has JUnit Jupiter on its classpath.
   dependencies: BasicDependencies?
 }
+
 // endregion
 
 // region Traits
@@ -128,4 +130,5 @@ trait HasGroupAndVersion {
   /// The version of the project, such as `"1.4.0"` or `"2.0-SNAPSHOT"`.
   version: String?
 }
+
 // endregion

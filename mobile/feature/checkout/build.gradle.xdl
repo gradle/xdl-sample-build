@@ -7,7 +7,7 @@ composeFeature {
     implementation [
       { project ":mobile:design-system" },
       { project ":mobile:data" },
-      { project ":shared:money" }
+      { project ":shared:money" },
     ]
   }
 }

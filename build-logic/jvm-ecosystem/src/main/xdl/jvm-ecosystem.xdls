@@ -19,13 +19,14 @@ record JvmTarget {
   /// `check`, against the classes of `src/java<version>/java` and `src/common/java`.
   testing: Testing?
 }
+
 // endregion
 
 // region Traits
 
 /// A component that runs on the JVM. The `checkstyle` extension adds its block
 /// to every root with this trait.
-trait JvmComponent {}
+trait JvmComponent
 
 /// A component built for several Java versions.
 trait HasJavaTargets {
@@ -40,39 +41,53 @@ trait HasJavaTargets {
   ///     ]
   targets: [Int: JvmTarget]
 }
+
 // endregion
 
 // region Roots
 
 /// A library written in Java and built for one Java version.
-root JavaLibrary with JvmComponent & HasJavaTarget & HasLibraryDependencies
-    & HasGroupAndVersion
-    & HasTesting & Defaults {
+root JavaLibrary with JvmComponent &
+  HasJavaTarget &
+  HasLibraryDependencies &
+  HasGroupAndVersion &
+  HasTesting &
+  Defaults {
   javaLibrary {}
 }
 
 /// An application written in Java and built for one Java version.
-root JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
-    & HasGroupAndVersion
-    & HasApplicationDependencies & HasTesting & Defaults {
+root JavaApplication with JvmComponent &
+  HasJavaTarget &
+  HasJvmApplication &
+  HasGroupAndVersion &
+  HasApplicationDependencies &
+  HasTesting &
+  Defaults {
   javaApplication {}
 }
 
 /// A library built for several Java versions, with its common code in
 /// `src/common/java`. Gradle builds the code of each version as a feature variant.
-root JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
-    & HasGroupAndVersion
-    & Defaults {
+root JvmLibrary with JvmComponent &
+  HasJavaTargets &
+  HasLibraryDependencies &
+  HasGroupAndVersion &
+  Defaults {
   jvmLibrary {}
 }
 
 /// An application built for several Java versions, with its common code in
 /// `src/common/java`.
-root JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
-    & HasGroupAndVersion
-    & HasApplicationDependencies & Defaults {
+root JvmApplication with JvmComponent &
+  HasJavaTargets &
+  HasJvmApplication &
+  HasGroupAndVersion &
+  HasApplicationDependencies &
+  Defaults {
   jvmApplication {}
 }
+
 // endregion
 
 // region Checkstyle extension
@@ -96,4 +111,5 @@ extension Checkstyle for JvmComponent {
     configFile: String?
   }
 }
+
 // endregion

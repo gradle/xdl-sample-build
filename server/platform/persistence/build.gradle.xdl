@@ -1,11 +1,15 @@
 javaLibrary {
   dependencies {
-    api ["com.zaxxer:HikariCP:6.2.1"]
+    api [
+      "com.zaxxer:HikariCP:6.2.1",
+    ]
     implementation [
       "org.jooq:jooq:3.19.15",
-      { project ":shared:util" }
+      { project ":shared:util" },
     ]
-    runtimeOnly ["org.postgresql:postgresql:42.7.4"]
+    runtimeOnly [
+      "org.postgresql:postgresql:42.7.4",
+    ]
   }
   checkstyle {}
 }
