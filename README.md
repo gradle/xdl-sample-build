@@ -1,43 +1,36 @@
 # Acme Store
 
-A demo Gradle build showing the experimental XDL ecosystem plugins in
-[`build-logic/`](build-logic/) configuring a realistic multi-platform product.
-Every project in the build is declared entirely in XDL (`settings.gradle.xdl`,
-`build.gradle.xdl`) — there are no Groovy or Kotlin build scripts, and the
-modules deliberately contain no production sources: the point of the build is
-the build.
+Acme Store is a sample Gradle build. It shows local experimental XDL ecosystem plugins in
+[`build-logic/`](build-logic/) applied on the build of a product for several platforms.
 
-The product it models is an e-commerce platform with four subsystems:
+Outside `build-logic/`, XDL files configure the build: `settings.gradle.xdl` and the `build.gradle.xdl` of each
+project. The projects have no production sources, because the subject of this sample is the build.
 
-- **`shared/`** — libraries used across the backend and clients: the domain
-  model and money types (Kotlin Multiplatform), the REST API contract
-  (Kotlin/JVM), and small Java utility and logging libraries.
-- **`server/`** — the backend: Ktor-based Kotlin services (catalog, orders),
-  plain Java services (payments, inventory), a multi-Java-version gateway and
-  security library, plus platform libraries for persistence (HikariCP/jOOQ)
-  and messaging (Kafka).
-- **`mobile/`** — the Android app: a Compose application with Hilt, feature
-  modules (catalog, checkout), a design system, Room/DataStore-backed data
-  layer, Retrofit/OkHttp networking, and a standalone instrumented-test module.
-- **`tools/`** — internal tooling: an admin CLI (Kotlin Multiplatform) and a
-  load generator (multi-Java-version JVM application).
+The build models an e-commerce platform with four subsystems:
 
-The settings file applies the three ecosystem plugins
-(`local.jvm-ecosystem`, `local.kmp-ecosystem`, `local.android-ecosystem`),
-supplies build-wide defaults (Java/JDK versions, Android SDK levels, group and
-version, Checkstyle), and defines presets — named configuration bundles that
-individual modules opt into.
+- `shared/`: the libraries that the backend and the clients share. The domain model and the money types are in
+  Kotlin Multiplatform, the API contract in Kotlin/JVM, and the utility and logging libraries in Java.
+- `server/`: the backend, with Kotlin services on Ktor (catalog, orders) and Java services (payments, inventory).
+  Gradle builds the gateway and the security library for several Java versions. The platform libraries are for
+  persistence, with HikariCP and jOOQ, and for messaging, with Kafka. The search is a Kotlin library.
+- `mobile/`: the Android app. It has a Compose application with Hilt, feature projects (catalog, checkout) and a
+  design system. Its data layer uses Room and DataStore. Its network layer uses Retrofit and OkHttp. A separate
+  project holds the instrumented tests.
+- `tools/`: an admin CLI in Kotlin Multiplatform, and a load generator that Gradle builds for several Java versions.
 
-The plugins live in this build only: the `local.` prefix of their IDs and of
-their schema packages (`local.common`, `local.jvm`, `local.kmp`,
-`local.android`) marks them as part of this build, not as published plugins.
+The settings file applies the three ecosystem plugins, `local.jvm-ecosystem`, `local.kmp-ecosystem` and
+`local.android-ecosystem`. It sets defaults for all the projects, such as the Java version, the Android SDK levels,
+the group, the version and the Checkstyle version. It also defines presets, which are named bundles of configuration
+that a project can use.
+
+The plugin IDs and the schema packages start with `local.`, because the plugins belong to this build and are not
+published.
 
 ## Requirements
 
-- The checked-in Gradle wrapper (an XDL-enabled Gradle distribution).
-- JDK 17 and 21 (the multi-target modules build for both).
-- An Android SDK with platform 36, located via `ANDROID_HOME` or
-  `local.properties`.
+- The Gradle wrapper of this repository, which runs a Gradle distribution that ships XDL.
+- JDK 17 and JDK 21, because Gradle builds the projects for several Java versions with both.
+- An Android SDK with platform 36. The Android Gradle Plugin finds it through `ANDROID_HOME` or `local.properties`.
 
 ## Building
 
