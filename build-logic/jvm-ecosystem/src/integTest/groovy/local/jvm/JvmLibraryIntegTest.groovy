@@ -4,6 +4,10 @@ import local.common.AbstractEcosystemTest
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The targets of a {@code jvmLibrary}: their compilation against {@code src/common/java}, their dependencies and
+ * their test suites ({@link MultiTargetSupport}).
+ */
 class JvmLibraryIntegTest extends AbstractEcosystemTest {
 
     def "builds every target from common sources"() {
@@ -74,13 +78,13 @@ class JvmLibraryIntegTest extends AbstractEcosystemTest {
 
         then:
         java21.output.contains("org.apache.commons:commons-text:1.11.0")
-        java21.output.contains("org.apache.commons:commons-lang3:3.14.0") // common extends onto the target
+        java21.output.contains("org.apache.commons:commons-lang3:3.14.0") // a dependency of the component
 
         when:
         def java17 = succeeds(":lib:dependencies", "--configuration", "java17CompileClasspath")
 
         then:
-        !java17.output.contains("org.apache.commons:commons-text") // the java21-only dependency must not leak
+        !java17.output.contains("org.apache.commons:commons-text") // a dependency of version 21 only
     }
 
     def "per-target test suites run on the target toolchain"() {

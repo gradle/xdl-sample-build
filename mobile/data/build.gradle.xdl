@@ -7,12 +7,14 @@ androidLibrary {
   dependencies {
     implementation [
       { project ":shared:model" },
-      "androidx.datastore:datastore-preferences:1.1.2"
+      "androidx.datastore:datastore-preferences:1.1.2",
     ]
   }
   testing {
     dependencies {
-      implementation ["junit:junit:4.13.2"]
+      implementation [
+        "junit:junit:4.13.2",
+      ]
     }
   }
 }

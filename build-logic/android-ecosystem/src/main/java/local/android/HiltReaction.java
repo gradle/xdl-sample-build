@@ -5,8 +5,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Reacts to the {@code hilt} extension on an android component: applies KSP and
- * the hilt plugin and adds the runtime/compiler dependencies.
+ * The extension reaction of {@link Hilt}. It applies Kotlin Symbol Processing (KSP) and the Hilt Gradle plugin, and
+ * adds the Hilt runtime and compiler.
  */
 public class HiltReaction implements Reaction<Hilt, Project> {
 

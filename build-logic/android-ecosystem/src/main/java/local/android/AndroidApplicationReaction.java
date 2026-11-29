@@ -9,9 +9,10 @@ import local.common.JvmSupport;
 import java.util.List;
 
 /**
- * Reacts to the {@code androidApplication} root: applies the official
- * Android application plugin (AGP 9, built-in Kotlin) and wires the
- * application-only surface. The shared surface rides AndroidSoftwareReaction.
+ * The root's reaction of an {@link AndroidApplication} project. It applies the {@code com.android.application} plugin
+ * of the Android Gradle Plugin (AGP). It configures the properties of the {@code androidApplication} block, and
+ * {@code targetSdk}, which only an application uses. The trait reaction {@link AndroidSoftwareReaction} configures
+ * the properties of {@link AndroidSoftware} when this reaction applies the plugin.
  */
 public class AndroidApplicationReaction implements Reaction<AndroidApplication, Project> {
 

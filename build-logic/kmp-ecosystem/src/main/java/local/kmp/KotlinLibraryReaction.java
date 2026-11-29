@@ -10,9 +10,8 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget;
 import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget;
 
 /**
- * Reacts to the {@code kotlinLibrary} root: applies the official Kotlin
- * Multiplatform plugin, creates the declared targets, and wires dependencies
- * eagerly.
+ * The root's reaction of a project whose root is {@link KotlinLibrary}. It applies the Kotlin Multiplatform plugin,
+ * and adds the targets that the build author declares, with their dependencies and their tests.
  */
 public class KotlinLibraryReaction implements Reaction<KotlinLibrary, Project> {
 
@@ -22,7 +21,6 @@ public class KotlinLibraryReaction implements Reaction<KotlinLibrary, Project> {
         KotlinMultiplatformExtension kotlin =
                 context.getExtensions().getByType(KotlinMultiplatformExtension.class);
 
-        // Common dependencies -> commonMain source set.
         LibraryDependencies commonDependencies = data.dependencies().getOrNull();
         if (commonDependencies != null) {
             KotlinSupport.linkSourceSetDependencies(context,
@@ -43,7 +41,7 @@ public class KotlinLibraryReaction implements Reaction<KotlinLibrary, Project> {
             if (testing != null) {
                 KotlinSupport.linkJvmTesting(context, kotlin, target, testing);
             }
-            // After the test suites: it sets every compilation's Java target.
+            // After the custom test suites exist; see `KotlinSupport.configureJvmTarget`.
             KotlinSupport.configureJvmTarget(target, jvm.jdkVersion().get());
         }
 

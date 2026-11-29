@@ -3,15 +3,13 @@ package local.kmp;
 import org.gradle.api.Project;
 import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
-import local.common.JvmSupport;
+import local.common.PluginSupport;
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension;
-import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet;
 
 /**
- * Applies the declared Kotlin language/api version to every source set. Runs
- * after the root reaction (root reactions dispatch first), so all
- * targets — and therefore all source sets — already exist and an eager loop
- * covers them.
+ * The trait reaction of {@link HasKotlinLanguageVersion}, which sets the language version and the API version of each
+ * Kotlin source set to {@code languageVersion}. It waits for the Kotlin Multiplatform plugin, which the root's reaction
+ * applies ({@link PluginSupport#whenPluginApplied}).
  */
 public class HasKotlinLanguageVersionReaction implements Reaction<HasKotlinLanguageVersion, Project> {
 
@@ -21,12 +19,12 @@ public class HasKotlinLanguageVersionReaction implements Reaction<HasKotlinLangu
         if (version == null) {
             return;
         }
-        JvmSupport.requirePlugin(context, "org.jetbrains.kotlin.multiplatform", "HasKotlinLanguageVersion");
-        KotlinMultiplatformExtension kotlin =
-                context.getExtensions().getByType(KotlinMultiplatformExtension.class);
-        for (KotlinSourceSet sourceSet : kotlin.getSourceSets()) {
-            sourceSet.getLanguageSettings().setLanguageVersion(version);
-            sourceSet.getLanguageSettings().setApiVersion(version);
-        }
+        // The root's reaction adds its targets, and their source sets, after it applies the plugin.
+        PluginSupport.whenPluginApplied(context, "org.jetbrains.kotlin.multiplatform", "HasKotlinLanguageVersion", () ->
+                context.getExtensions().getByType(KotlinMultiplatformExtension.class)
+                        .getSourceSets().configureEach(sourceSet -> {
+                            sourceSet.getLanguageSettings().setLanguageVersion(version);
+                            sourceSet.getLanguageSettings().setApiVersion(version);
+                        }));
     }
 }

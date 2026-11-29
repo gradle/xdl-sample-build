@@ -5,8 +5,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Reacts to the {@code room} extension on an android component: applies the room
- * and KSP plugins, kotlin codegen, the schema directory, and the dependencies.
+ * The extension reaction of {@link Room}. It applies the Room plugin and Kotlin Symbol Processing (KSP), makes Room
+ * generate Kotlin, and adds the Room runtime, KTX and compiler.
  */
 public class RoomReaction implements Reaction<Room, Project> {
 

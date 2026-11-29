@@ -4,6 +4,10 @@ import java.util.zip.ZipFile
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The configuration of an Android library from an {@code androidLibrary} block, checked on the build of its AAR and on
+ * its unit tests. See {@code AndroidLibraryReaction}.
+ */
 class AndroidLibraryIntegTest extends AbstractAndroidEcosystemTest {
 
     def "unit tests run with declared dependencies"() {
@@ -103,7 +107,7 @@ class AndroidLibraryIntegTest extends AbstractAndroidEcosystemTest {
 
     def "settings default supplies the jdk version to every project"() {
         given:
-        // jdkVersion comes ONLY from the settings-layer default; the scripts omit it.
+        // The build scripts omit `jdkVersion`, which only the settings default sets.
         writeAndroidDefaultSettings(["lib-a", "lib-b"])
         ["lib-a", "lib-b"].each { name ->
             file("${name}/build.gradle.xdl", """
@@ -127,7 +131,7 @@ class AndroidLibraryIntegTest extends AbstractAndroidEcosystemTest {
         result.task(":lib-b:assembleDebug").outcome == SUCCESS
 
         and:
-        // Built-in Kotlin follows compileOptions: jdkVersion 17 -> class-file major 61.
+        // `Thing` is a Kotlin class; see `AndroidSupport.linkAndroidSoftware` for its JVM target.
         classFileMajorVersion(findClassFile("lib-a", "Thing")) == 61
     }
 }

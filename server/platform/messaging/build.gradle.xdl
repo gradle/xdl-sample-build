@@ -1,10 +1,12 @@
 javaLibrary {
   dependencies {
-    api ["org.apache.kafka:kafka-clients:3.9.0"]
+    api [
+      "org.apache.kafka:kafka-clients:3.9.0",
+    ]
     implementation [
       "com.fasterxml.jackson.core:jackson-databind:2.18.2",
       { project ":shared:util" },
-      { project ":shared:logging" }
+      { project ":shared:logging" },
     ]
   }
   checkstyle {}

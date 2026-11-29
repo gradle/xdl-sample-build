@@ -2,6 +2,10 @@ package local.jvm
 
 import local.common.AbstractEcosystemTest
 
+/**
+ * The {@code run} task of a {@code javaApplication}, with the main class and the JVM arguments of its block
+ * ({@link local.common.HasJvmApplicationReaction}).
+ */
 class JavaApplicationIntegTest extends AbstractEcosystemTest {
 
     def "run executes main class with jvm arguments"() {

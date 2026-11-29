@@ -12,8 +12,8 @@ import local.common.JvmSupport;
 import java.util.List;
 
 /**
- * Shared linking logic for the android reactions, eager and facade-based. All
- * wiring runs in the restricted reaction context (no configureEach/afterEvaluate).
+ * The helpers that configure the {@code android} extension of the Android Gradle Plugin (AGP) from the facades of the
+ * {@code local.android} schema. The reactions of this module share them.
  */
 final class AndroidSupport {
 
@@ -22,14 +22,18 @@ final class AndroidSupport {
     private AndroidSupport() {
     }
 
-    /** The AGP extension is registered under a per-plugin public type; fetch by name. */
+    /**
+     * The {@code android} extension that a plugin of AGP adds to {@code project}.
+     *
+     * @throws org.gradle.api.UnknownDomainObjectException when no plugin of AGP is applied to {@code project}.
+     */
     static CommonExtension androidExtension(Project project) {
         return (CommonExtension) project.getExtensions().getByName("android");
     }
 
     /**
-     * Wires the whole shared AndroidSoftware surface onto the AGP extension.
-     * Under AGP 9 built-in Kotlin, compileOptions drives the Kotlin jvmTarget too.
+     * Configures {@code android} from the properties of {@link AndroidSoftware}, except {@code targetSdk}. AGP has no
+     * target API level for a library, and {@link AndroidApplicationReaction} configures it for an application.
      */
     static void linkAndroidSoftware(Project project, AndroidSoftware data, CommonExtension android) {
         String namespace = data.namespace().getOrNull();
@@ -44,6 +48,7 @@ final class AndroidSupport {
         android.getDefaultConfig().getVectorDrawables()
                 .setUseSupportLibrary(data.vectorDrawablesUseSupportLibrary().getOrElse(false));
 
+        // With built-in Kotlin, AGP compiles the Kotlin sources, and takes their JVM target from these compile options.
         int jdkVersion = data.jdkVersion().get();
         android.getCompileOptions().setSourceCompatibility(JavaVersion.toVersion(jdkVersion));
         android.getCompileOptions().setTargetCompatibility(JavaVersion.toVersion(jdkVersion));
@@ -76,7 +81,6 @@ final class AndroidSupport {
 
     static final String DEFAULT_DESUGAR_LIB_VERSION = "2.1.5";
 
-    /** Convention: desugar automatically whenever a JDK newer than 8 is targeted. */
     private static void configureDesugaring(Project project, AndroidSoftware data, CommonExtension android, int jdkVersion) {
         boolean enabled = data.coreLibraryDesugaring()
                 .flatMap(Desugaring::enabled)
@@ -91,7 +95,6 @@ final class AndroidSupport {
         project.getDependencies().add("coreLibraryDesugaring", "com.android.tools:desugar_jdk_libs:" + libVersion);
     }
 
-    /** Build-type wiring: minify, per-type dependencies, proguard files. */
     private static void linkBuildType(Project project, String name, AndroidBuildType declared, CommonExtension android) {
         com.android.build.api.dsl.BuildType buildType =
                 (com.android.build.api.dsl.BuildType) android.getBuildTypes().getByName(name);
@@ -117,7 +120,6 @@ final class AndroidSupport {
         JvmSupport.addDependencies(project, name + "RuntimeOnly", dependencies.runtimeOnly().getOrElse(List.of()));
     }
 
-    /** Unit-test wiring; per-task settings ride AGP's unitTests.all callback. */
     private static void linkTesting(Project project, AndroidTesting testing, CommonExtension android) {
         UnitTestOptions unitTests = android.getTestOptions().getUnitTests();
         TestOptions options = testing.testOptions().getOrNull();
@@ -141,7 +143,10 @@ final class AndroidSupport {
         }
     }
 
-    /** The lint configurations, shared by both dependency record flavors. */
+    /**
+     * Adds the lint dependencies of an Android project. It takes lists, since {@link AndroidDependencies} and
+     * {@link AndroidLibraryDependencies} have no common type that declares the lint fields.
+     */
     static void linkLintDependencies(Project project, List<DependencyDeclaration> lintChecks, List<DependencyDeclaration> lintPublish) {
         JvmSupport.addDependencies(project, "lintChecks", lintChecks);
         JvmSupport.addDependencies(project, "lintPublish", lintPublish);

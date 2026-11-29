@@ -1,184 +1,188 @@
-// The Kotlin/KMP ecosystem project types. Shared records and traits live in
-// :common (local.common).
 package local.kmp
 
+// The schema of the `local.kmp-ecosystem` plugin, for Kotlin JVM and Kotlin Multiplatform (KMP) components. It
+// imports the records and traits that the ecosystem plugins share from `local.common`, in `build-logic/common`.
 import local.common
 import xdl.gradle.bootstrap
 
-// ── traits ────────────────────────────────────────────────────────────────────
+// region Traits
 
-/// A component whose Kotlin language level can be pinned.
+/// A Kotlin Multiplatform component that can restrict its sources to an older Kotlin version than the compiler's.
 trait HasKotlinLanguageVersion {
-  /// The Kotlin language and API version applied to every source set, as a
-  /// version string like "1.9" or "2.0". Use it to keep sources compatible
-  /// with an older Kotlin release than the compiler in use — e.g. a library
-  /// that must still build for 1.9 consumers. When omitted, the compiler's
-  /// own default applies.
+  /// The Kotlin language version and API version of every source set, such as `"1.9"` or `"2.0"`. For example, a
+  /// library sets `"1.9"` for consumers that compile with Kotlin 1.9. When it is not set, the compiler's default
+  /// applies.
   languageVersion: String?
 }
 
-// ── KMP jvm testing ───────────────────────────────────────────────────────────
+// endregion
 
-/// A custom suite of JVM tests, compiled separately from the default tests.
+// region Tests of a KMP jvm target
+
+/// A custom suite of JVM tests, compiled apart from the default tests in `src/jvmTest/kotlin`.
 record KmpTestSuite {
-  /// Directory holding the suite's Kotlin sources, relative to the project.
-  /// Defaults to `src/jvm<SuiteName>` — e.g. `src/jvmUnitTest` for the
-  /// `unitTest` suite. Set it to adopt an existing layout.
+  /// The directory of the suite's Kotlin sources, relative to the project directory. It defaults to
+  /// `src/jvm<SuiteName>`, such as `src/jvmUnitTest` for the `unitTest` suite. Set it to use the directory of an
+  /// existing layout.
   sourceRoot: String?
-  /// Dependencies visible to this suite only. The suite runs on the JUnit
-  /// Platform, so include the engine you use, e.g.
-  /// `implementation ["org.junit.jupiter:junit-jupiter:5.11.4"]` plus
+  /// The dependencies of this suite only. The suite runs on the JUnit Platform and adds no test engine. Declare the
+  /// engine and the launcher, such as `implementation ["org.junit.jupiter:junit-jupiter:5.11.4"]` and
   /// `runtimeOnly ["org.junit.platform:junit-platform-launcher:1.11.4"]`.
   dependencies: BasicDependencies?
 }
 
-/// Testing for a KMP jvm target: dependencies land on jvmTest; the two custom
-/// suites become their own compilations + test tasks wired into jvmTest.
+/// The tests of a `jvm` target, in `src/jvmTest/kotlin` and in up to two custom suites. With this block, the
+/// `jvmTest` task runs on the JUnit Platform. Running `jvmTest` also runs the custom suites.
 record KmpJvmTesting {
-  /// Dependencies for the default `jvmTest` source set — the tests in
-  /// `src/jvmTest/kotlin`.
+  /// The dependencies of the `jvmTest` source set, whose tests are in `src/jvmTest/kotlin`. Declare the test engine
+  /// and the launcher here, as for [KmpTestSuite.dependencies].
   dependencies: BasicDependencies?
-  /// A custom `unitTest` suite, run by its own `suiteUnitTestTest` task as
-  /// part of jvm testing.
+  /// A custom suite named `unitTest`, which the `suiteUnitTestTest` task runs.
   unitTest: KmpTestSuite?
-  /// A custom `functionalTest` suite, run by its own `suiteFunctionalTestTest`
-  /// task as part of jvm testing.
+  /// A custom suite named `functionalTest`, which the `suiteFunctionalTestTest` task runs.
   functionalTest: KmpTestSuite?
 }
 
-// ── KMP library targets ───────────────────────────────────────────────────────
+// endregion
 
-/// The KMP library jvm target.
+// region Targets of a KMP library
+
+/// The `jvm` target of a KMP library.
 record KmpLibraryJvmTarget {
-  /// Pins the bytecode level of the compiled jvm classes, Kotlin and Java
-  /// alike — e.g. `11` to keep the library consumable from JVM 11. Any newer
-  /// JDK can build it. The default keeps the result independent of the JDK
-  /// that runs Gradle.
+  /// The Java version of the bytecode of the `jvm` target, for its Kotlin and its Java classes. For example, `11`
+  /// keeps a library usable on Java 11. A newer JDK that runs Gradle builds the same bytecode.
   jdkVersion: Int = 17
-  /// Dependencies for jvm code only (`src/jvmMain/kotlin`), layered on top of
-  /// the common dependencies. Use `api` for types that appear in the
-  /// library's jvm API.
+  /// The dependencies of the `jvm` code only, in `src/jvmMain/kotlin`, in addition to those of the common code. Use
+  /// `api` for a dependency whose types appear in the JVM API of the library.
   dependencies: LibraryDependencies?
-  /// JVM test configuration: `src/jvmTest/kotlin` plus optional custom suites.
+  /// The tests of the `jvm` target, in `src/jvmTest/kotlin` and in custom suites.
   testing: KmpJvmTesting?
 }
 
-/// The KMP library Node.js target.
+/// The `nodeJs` target of a KMP library.
 record KmpLibraryNodeJsTarget {
-  /// Dependencies for JS code only (`src/nodeJsMain/kotlin`), layered on top
-  /// of the common dependencies.
+  /// The dependencies of the `nodeJs` code only, in `src/nodeJsMain/kotlin`, in addition to those of the common
+  /// code.
   dependencies: LibraryDependencies?
 }
 
-/// The KMP library macOS arm64 native target.
+/// The native `macOsArm64` target of a KMP library.
 record KmpLibraryNativeTarget {
-  /// Dependencies for native code only (`src/macOsArm64Main/kotlin`), layered
-  /// on top of the common dependencies.
+  /// The dependencies of the `macOsArm64` code only, in `src/macOsArm64Main/kotlin`, in addition to those of the
+  /// common code.
   dependencies: LibraryDependencies?
 }
 
-/// The fixed target slots of a KMP library — presence activates the target:
+/// The targets of a KMP library. Writing the block of a target, also an empty one, adds the target:
 ///
 ///     targets {
 ///       jvm { jdkVersion 17 }
 ///       nodeJs {}
 ///     }
 record KmpLibraryTargets {
-  /// Builds the library for the JVM.
+  /// The target that builds the library for the JVM.
   jvm: KmpLibraryJvmTarget?
-  /// Builds the library for JavaScript running on Node.js.
+  /// The target that builds the library for JavaScript on Node.js.
   nodeJs: KmpLibraryNodeJsTarget?
-  /// Builds the library as a native macOS arm64 klib.
+  /// The target that builds the library as a native macOS arm64 klib.
   macOsArm64: KmpLibraryNativeTarget?
 }
 
-// ── KMP application targets ───────────────────────────────────────────────────
+// endregion
 
-/// The KMP application jvm target.
+// region Targets of a KMP application
+
+/// The `jvm` target of a KMP application.
 record KmpApplicationJvmTarget {
-  /// Pins the bytecode level of the compiled jvm classes, Kotlin and Java
-  /// alike — e.g. `21`. Any newer JDK can build it. The default keeps the
-  /// result independent of the JDK that runs Gradle.
+  /// The Java version of the bytecode of the `jvm` target, for its Kotlin and its Java classes, such as `21`. A newer
+  /// JDK that runs Gradle builds the same bytecode.
   jdkVersion: Int = 17
-  /// Fully-qualified name of the class whose `main` the `jvmRun` task
-  /// executes — for a Kotlin top-level `main`, the file's class, e.g.
-  /// "org.example.app.AppKt". Optional: leave it unset when the jvm target
-  /// exists only to host tests.
+  /// The fully qualified name of the class whose `main` the `jvmRun` task runs. For a Kotlin top-level `main`, it is
+  /// the class of the file, such as `"org.example.app.AppKt"`. Leave it unset when the `jvm` target only runs tests.
   mainClass: String?
-  /// Dependencies for jvm code only (`src/jvmMain/kotlin`), layered on top of
-  /// the common dependencies.
+  /// The dependencies of the `jvm` code only, in `src/jvmMain/kotlin`, in addition to those of the common code.
   dependencies: BasicDependencies?
-  /// JVM test configuration: `src/jvmTest/kotlin` plus optional custom suites.
+  /// The tests of the `jvm` target, in `src/jvmTest/kotlin` and in custom suites.
   testing: KmpJvmTesting?
 }
 
-/// The KMP application Node.js target.
+/// The `nodeJs` target of a KMP application.
 record KmpApplicationNodeJsTarget {
-  /// Dependencies for JS code only (`src/nodeJsMain/kotlin`), layered on top
-  /// of the common dependencies.
+  /// The dependencies of the `nodeJs` code only, in `src/nodeJsMain/kotlin`, in addition to those of the common
+  /// code.
   dependencies: BasicDependencies?
 }
 
-/// The KMP application macOS arm64 native target.
+/// The native `macOsArm64` target of a KMP application, which builds an executable.
 record KmpApplicationNativeTarget {
-  /// Fully-qualified name of the native executable's entry-point function,
-  /// e.g. "org.example.app.main". Required: the native target of an
-  /// application always produces an executable.
+  /// The fully qualified name of the function that starts the native executable, such as `"org.example.app.main"`.
+  /// It is required, since the target always builds an executable.
   entryPoint: String
-  /// Dependencies for native code only (`src/macOsArm64Main/kotlin`), layered
-  /// on top of the common dependencies.
+  /// The dependencies of the `macOsArm64` code only, in `src/macOsArm64Main/kotlin`, in addition to those of the
+  /// common code.
   dependencies: BasicDependencies?
 }
 
-/// The fixed target slots of a KMP application — presence activates the target.
-/// Each runnable target contributes its run task to the aggregate `runAll`.
+/// The targets of a KMP application. Writing the block of a target, also an empty one, adds the target.
+///
+/// The `runAll` task runs `jvmRun` when the `jvm` target sets `mainClass`, and the debug executable of the
+/// `macOsArm64` target. A project with neither has no `runAll` task.
 record KmpApplicationTargets {
-  /// Builds and runs the application on the JVM (`jvmRun` when `mainClass`
-  /// is set).
+  /// The target that builds the application for the JVM, and runs it with `jvmRun` when `mainClass` is set.
   jvm: KmpApplicationJvmTarget?
-  /// Builds the application for JavaScript running on Node.js.
+  /// The target that builds the application for JavaScript on Node.js.
   nodeJs: KmpApplicationNodeJsTarget?
-  /// Builds a native macOS arm64 executable, runnable via its
-  /// `runDebugExecutableMacOsArm64` task.
+  /// The target that builds the application as a native macOS arm64 executable, which the
+  /// `runDebugExecutableMacOsArm64` task runs.
   macOsArm64: KmpApplicationNativeTarget?
 }
 
-// ── roots ─────────────────────────────────────────────────────────────────
+// endregion
 
-/// A library implemented using Kotlin, targeting a single JVM version.
-root KotlinJvmLibrary with HasJavaTarget & HasLibraryDependencies
-    & HasTesting & HasGroupAndVersion & Defaults {
+// region Roots
+
+/// A Kotlin library for one Java version, with its sources in `src/main/kotlin`.
+root KotlinJvmLibrary with HasJavaTarget &
+  HasLibraryDependencies &
+  HasTesting &
+  HasGroupAndVersion &
+  Defaults {
   kotlinJvmLibrary {}
 }
 
-/// An application implemented using Kotlin, targeting a single JVM version.
-root KotlinJvmApplication with HasJavaTarget & HasJvmApplication
-    & HasApplicationDependencies & HasTesting & HasGroupAndVersion & Defaults {
+/// A Kotlin application for one Java version, with its sources in `src/main/kotlin`. The `run` task runs it.
+root KotlinJvmApplication with HasJavaTarget &
+  HasJvmApplication &
+  HasApplicationDependencies &
+  HasTesting &
+  HasGroupAndVersion &
+  Defaults {
   kotlinJvmApplication {}
 }
 
-/// A Kotlin Multiplatform library: shared code in `src/commonMain/kotlin`,
-/// compiled for each declared target.
-root KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion
-    & Defaults {
+/// A Kotlin Multiplatform library. The build compiles its common code, in `src/commonMain/kotlin`, for each target
+/// that it declares.
+root KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion & Defaults {
   kotlinLibrary {
-    /// Dependencies for the shared code (`commonMain`), visible to every
-    /// target. Per-target dependencies live on the target itself.
+    /// The dependencies of the common code, the `commonMain` source set, which every target has too. Declare the
+    /// dependencies of one target only in the block of that target.
     dependencies: LibraryDependencies?
-    /// The platforms to build for.
+    /// The targets of the library, one block for each platform to build for.
     targets: KmpLibraryTargets
   }
 }
 
-/// A Kotlin Multiplatform application: shared code in `src/commonMain/kotlin`,
-/// compiled for each declared target; `runAll` runs every runnable target.
-root KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion
-    & Defaults {
+/// A Kotlin Multiplatform application. The build compiles its common code, in `src/commonMain/kotlin`, for each
+/// target that it declares. The `runAll` task runs the application on each target that can run it
+/// ([KmpApplicationTargets]).
+root KotlinApplication with HasKotlinLanguageVersion & HasGroupAndVersion & Defaults {
   kotlinApplication {
-    /// Dependencies for the shared code (`commonMain`), visible to every
-    /// target. Per-target dependencies live on the target itself.
+    /// The dependencies of the common code, the `commonMain` source set, which every target has too. Declare the
+    /// dependencies of one target only in the block of that target.
     dependencies: BasicDependencies?
-    /// The platforms to build for.
+    /// The targets of the application, one block for each platform to build for.
     targets: KmpApplicationTargets
   }
 }
+
+// endregion

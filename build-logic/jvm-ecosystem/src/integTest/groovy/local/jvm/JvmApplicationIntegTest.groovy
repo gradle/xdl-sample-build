@@ -2,6 +2,7 @@ package local.jvm
 
 import local.common.AbstractEcosystemTest
 
+/** The {@code run} task of a {@code jvmApplication}, with its main class in {@code src/common/java}. */
 class JvmApplicationIntegTest extends AbstractEcosystemTest {
 
     def "run executes the common main class"() {

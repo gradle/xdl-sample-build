@@ -2,6 +2,10 @@ package local.jvm
 
 import local.common.AbstractEcosystemTest
 
+/**
+ * The group and the version of a project, which its {@code javaLibrary} block sets
+ * ({@link local.common.HasGroupAndVersionReaction}).
+ */
 class GroupAndVersionIntegTest extends AbstractEcosystemTest {
 
     def "group and version reach the project for jvm roots"() {

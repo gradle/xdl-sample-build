@@ -1,90 +1,83 @@
-// Shared schema objects for the experimental ecosystem plugins.
 package local.common
 
-// ── dependencies ──────────────────────────────────────────────────────────────
+// The records and traits that the schemas of the ecosystem plugins of this build share.
 
-/// A single dependency, written in one of three forms:
+// region Dependencies
+
+/// A dependency: the coordinates of a module, in a string, or a project of this build.
 ///
 ///     implementation [
 ///       "org.apache.commons:commons-text:1.11.0",  // module coordinates
-///       :utilities,                                // sibling project, by name
-///       { project ":ui:widgets" }                  // project, by full path
+///       :utilities,                                // a child of the root project, by name
+///       { project ":ui:widgets" },                 // a project, by path
 ///     ]
 ///
-/// Use the `:name` symbol for a direct child of the root project; use the
-/// record form for any other project path.
+/// A symbol `:name` names the project `:name`, a child of the root project. Use the record form for a project
+/// at another path.
 type DependencyDeclaration = String | Symbol | ProjectDependencyDeclaration
 
-/// A dependency on another project of this build, named by full path.
+/// A dependency on a project of this build, by its path.
 record ProjectDependencyDeclaration {
-  /// The target project's Gradle path, e.g. ":ui:widgets".
+  /// The path of the project, such as `":ui:widgets"`.
   project: String
 }
 
-/// The dependency configurations every component supports.
+/// The `implementation`, `compileOnly` and `runtimeOnly` dependencies of a source set.
 record BasicDependencies {
-  /// Dependencies the component's own code compiles and runs against.
-  /// Not exported: consumers of the component do not see them at compile time.
+  /// Dependencies that the code of the source set compiles and runs against.
   implementation: [DependencyDeclaration]?
-  /// Dependencies needed to compile but excluded from the runtime — annotations,
-  /// or APIs the runtime environment provides itself.
+  /// Dependencies that the code of the source set compiles against, and that are not on its runtime classpath.
+  /// Examples are annotations, and an API that the runtime environment provides.
   compileOnly: [DependencyDeclaration]?
-  /// Dependencies needed only at runtime — drivers, logging backends, and other
-  /// implementations discovered reflectively or via service loading.
+  /// Dependencies on the runtime classpath of the source set only. Examples are drivers, logging backends, and
+  /// other implementations that the code loads by reflection or with a service loader.
   runtimeOnly: [DependencyDeclaration]?
 }
 
-/// Adds api for libraries. Fields duplicated: xdsl has no record inheritance.
+// This record repeats the properties of `BasicDependencies`, since the schema language has no record inheritance.
+/// The dependencies of a source set of a library, `api` dependencies included.
 record LibraryDependencies {
-  /// Dependencies that are part of the library's public API: types from them
-  /// appear in the library's own signatures, so consumers get them on their
-  /// compile classpath too. Prefer `implementation` unless a type leaks.
+  /// Dependencies whose types appear in the public signatures of the library. The consumers of the library get
+  /// them on their compile classpath too. Use `implementation` for a dependency that no public signature exposes.
   api: [DependencyDeclaration]?
-  /// Dependencies the library's own code compiles and runs against.
-  /// Not exported: consumers of the library do not see them at compile time.
+  /// Dependencies that the code of the library compiles and runs against. The consumers of the library do not get
+  /// them on their compile classpath.
   implementation: [DependencyDeclaration]?
-  /// Dependencies needed to compile but excluded from the runtime — annotations,
-  /// or APIs the runtime environment provides itself.
+  /// Dependencies that the code of the library compiles against, and that are not on its runtime classpath.
+  /// Examples are annotations, and an API that the runtime environment provides.
   compileOnly: [DependencyDeclaration]?
-  /// Dependencies needed only at runtime — drivers, logging backends, and other
-  /// implementations discovered reflectively or via service loading.
+  /// Dependencies on the runtime classpath of the library only. Examples are drivers, logging backends, and other
+  /// implementations that the code loads by reflection or with a service loader.
   runtimeOnly: [DependencyDeclaration]?
 }
 
-// ── testing ───────────────────────────────────────────────────────────────────
+// endregion
 
-/// Test suites for a component.
+// region Testing
+
+/// The test suites of a component.
 record Testing {
-  /// Suites keyed by name. The name `test` configures the component's default
-  /// suite; any other name creates a new suite (sources in `src/<name>/java`)
-  /// that runs as part of `check`:
-  ///
-  ///     testing {
-  ///       suites [
-  ///         test: { junitJupiterVersion "5.10.2" },
-  ///         integTest: {}
-  ///       ]
-  ///     }
+  /// The test suites, by name. The `check` task runs every suite.
   suites: [String: JvmTestSuite]?
 }
 
-/// One test suite.
+/// A test suite, which runs on JUnit Jupiter.
 record JvmTestSuite {
-  /// Pins the JUnit Jupiter version this suite runs on. When omitted, the
-  /// suite uses the ecosystem's default Jupiter version.
+  /// The version of JUnit Jupiter that the suite runs on. When omitted, the suite uses the version that Gradle
+  /// uses by default.
   junitJupiterVersion: String?
-  /// Dependencies visible to this suite only — the suite's production code
-  /// and JUnit itself are already on the classpath.
+  /// The dependencies of this suite only. The suite already has JUnit Jupiter on its classpath.
   dependencies: BasicDependencies?
 }
 
-// ── traits ────────────────────────────────────────────────────────────────────
+// endregion
 
-/// A component built for a single Java version.
+// region Traits
+
+/// A component built for one Java version.
 trait HasJavaTarget {
-  /// The Java version the component is compiled and run with, via toolchain
-  /// selection — e.g. `17`. Required, with no default; most builds supply it
-  /// once for every project as a settings default:
+  /// The Java version that the component compiles and runs with, through a Java toolchain, such as `17`. It is
+  /// required and has no default. A build can set it for every project with a defaults rule in the settings file:
   ///
   ///     defaults [
   ///       HasJavaTarget { javaVersion 17 }
@@ -94,40 +87,48 @@ trait HasJavaTarget {
 
 /// An application that runs on the JVM.
 trait HasJvmApplication {
-  /// Fully-qualified name of the class whose `main` is run by the `run` task
-  /// and the installed start scripts. For a Kotlin top-level `main`, use the
-  /// file's class, e.g. "org.example.app.AppKt".
+  /// The fully qualified name of the class whose `main` method the `run` task and the start scripts call. For a
+  /// top-level `main` function in Kotlin, use the class of its file, such as `"org.example.app.AppKt"`.
   mainClass: String
-  /// JVM flags passed when the application runs, e.g.
-  /// ["-Xmx512m", "-Dapp.env=dev"].
+  /// The JVM arguments that the `run` task and the start scripts pass, such as `["-Xmx512m", "-Dapp.env=dev"]`.
   jvmArguments: [String]?
 }
 
-/// A component that declares library-style dependencies (including api).
+/// A component with the dependencies of a library, `api` dependencies included.
 trait HasLibraryDependencies {
-  /// The component's dependencies, mapped onto the main sources.
+  /// The dependencies of the main source set of the component.
   dependencies: LibraryDependencies?
 }
 
-/// A component that declares application-style dependencies (no api —
-/// applications have no consumers to export to).
+/// A component with the dependencies of an application. It has no `api` dependencies, since an application has
+/// no consumers.
 trait HasApplicationDependencies {
-  /// The component's dependencies, mapped onto the main sources.
+  /// The dependencies of the main source set of the component.
   dependencies: BasicDependencies?
 }
 
-/// A component whose test suites can be configured.
+/// A component with test suites that a build author can configure.
 trait HasTesting {
-  /// Test-suite configuration. When omitted, the component still has its
-  /// default `test` suite on the ecosystem's JUnit Jupiter convention.
+  /// The test suites of the component. The name `test` configures its default suite. Any other name adds a suite,
+  /// with its sources under `src/<name>/`:
+  ///
+  ///     testing {
+  ///       suites [
+  ///         test: { junitJupiterVersion "5.10.2" },
+  ///         integTest: {}
+  ///       ]
+  ///     }
+  ///
+  /// When omitted, the component has only its default `test` suite, on JUnit Jupiter.
   testing: Testing?
 }
 
-/// Optional project identity, copied onto the Gradle project when set.
+/// The group and the version of a project. When omitted, each keeps the value that Gradle gives the project.
 trait HasGroupAndVersion {
-  /// The project's group — the first segment of its published coordinates,
-  /// e.g. "org.example.platform".
+  /// The group of the project, the first part of its published coordinates, such as `"org.example.platform"`.
   group: String?
-  /// The project's version, e.g. "1.4.0" or "2.0-SNAPSHOT".
+  /// The version of the project, such as `"1.4.0"` or `"2.0-SNAPSHOT"`.
   version: String?
 }
+
+// endregion

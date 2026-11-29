@@ -8,13 +8,14 @@ import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginE
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag;
 
 /**
- * Reacts to the {@code compose} extension on an android component: applies the
- * Compose compiler plugin and wires the BOM, tooling deps, and Robolectric resources.
+ * The extension reaction of {@link Compose}. It applies the Compose compiler plugin, adds the Compose artifacts, and
+ * configures the compiler. It runs after the root's reaction; see {@link local.common.PluginSupport#whenPluginApplied}.
+ * The plugin that the root's reaction applies creates the {@code android} extension of the Android Gradle Plugin.
  */
 public class ComposeReaction implements Reaction<Compose, Project> {
 
-    // Newest BOM whose compose line (1.11.x) compiles against SDK 36; the
-    // 2026.08.00 BOM (compose 1.12) demands compileSdk 37.
+    // Deliberate: this BOM, with Compose 1.11, and not the 2026.08.00 BOM. Compose 1.11 compiles against
+    // compileSdk 36, and Compose 1.12, in the 2026.08.00 BOM, requires compileSdk 37.
     static final String COMPOSE_BOM = "androidx.compose:compose-bom:2026.06.01";
 
     @Override
@@ -30,12 +31,12 @@ public class ComposeReaction implements Reaction<Compose, Project> {
         dependencies.add("implementation", "androidx.compose.ui:ui-tooling-preview");
         dependencies.add("debugImplementation", "androidx.compose.ui:ui-tooling");
 
+        // Robolectric reads the Android resources when it runs Compose tests as unit tests.
         android.getTestOptions().getUnitTests().setIncludeAndroidResources(true);
 
         linkComposeCompiler(data, context);
     }
 
-    /** Maps the declared compiler options onto the composeCompiler extension, when set. */
     private static void linkComposeCompiler(Compose data, Project context) {
         ComposeCompilerGradlePluginExtension composeCompiler =
                 context.getExtensions().getByType(ComposeCompilerGradlePluginExtension.class);

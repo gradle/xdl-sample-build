@@ -6,7 +6,7 @@ settings {
   plugins [
     { id "local.jvm-ecosystem" },
     { id "local.kmp-ecosystem" },
-    { id "local.android-ecosystem" }
+    { id "local.android-ecosystem" },
   ]
   dependencyResolutionManagement {
     repositories [:mavenCentral, "https://dl.google.com/dl/android/maven2/"]
@@ -35,7 +35,7 @@ settings {
     ":mobile:network",
     ":mobile:app-test",
     ":tools:admin-cli",
-    ":tools:load-generator"
+    ":tools:load-generator",
   ]
   defaults [
     HasJavaTarget { javaVersion 17 },
@@ -49,7 +49,7 @@ settings {
       minSdk 24
       testing { failOnNoDiscoveredTests false }
     },
-    Checkstyle { checkstyleVersion "10.21.1" }
+    Checkstyle { checkstyleVersion "10.21.1" },
   ]
   presets [
     composeFeature: androidLibrary {
@@ -57,12 +57,12 @@ settings {
       dependencies {
         implementation [
           "androidx.compose.ui:ui",
-          "androidx.compose.material3:material3"
+          "androidx.compose.material3:material3",
         ]
       }
     },
     jupiterSuite: JvmTestSuite {
       junitJupiterVersion "5.11.4"
-    }
+    },
   ]
 }

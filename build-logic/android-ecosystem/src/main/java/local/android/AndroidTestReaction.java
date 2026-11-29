@@ -11,8 +11,8 @@ import local.common.JvmSupport;
 import java.util.List;
 
 /**
- * Reacts to the {@code androidTest} root: applies the official Android test
- * plugin and wires the module surface eagerly.
+ * The root's reaction of an {@link AndroidTest} project. It applies the {@code com.android.test} plugin of the Android
+ * Gradle Plugin, and configures the properties of the {@code androidTest} block.
  */
 public class AndroidTestReaction implements Reaction<AndroidTest, Project> {
 

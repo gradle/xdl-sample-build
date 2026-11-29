@@ -1,7 +1,7 @@
 plugins {
     id 'java-gradle-plugin'
     id 'xdl-gradle-plugin'
-    id 'groovy' // for Spock testing
+    id 'groovy' // for the Spock tests of the `integTest` suite
 }
 
 repositories {
@@ -9,8 +9,8 @@ repositories {
 }
 
 dependencies {
-    // Two roles: schema composition for codegen (local.common
-    // types) AND the compiled facade classes the reactions compile against.
+    // The code generator reads the schema packed in the jar of `:common`, which `jvm-ecosystem.xdls` imports. The
+    // reactions use the classes of `:common`, and the plugin descriptor binds its trait reactions.
     api project(':common')
 }
 
@@ -24,11 +24,11 @@ testing {
             }
             targets.all {
                 testTask.configure {
-                    // The scaffolded test builds are .gradle.xdl scripts, so they must run
-                    // the same xdl-enabled distribution that is running this build.
+                    // TestKit runs the test builds with the distribution that runs this build, since their
+                    // `.gradle.xdl` scripts require a Gradle distribution with XDL.
                     systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
-                    // The plugin under test resolves as a real included build (the whole
-                    // multi-project build-logic build).
+                    // Each test build includes the `build-logic` build in its plugin management, and resolves
+                    // the plugin under test from it.
                     systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
                 }
             }

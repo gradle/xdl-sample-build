@@ -8,8 +8,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Reacts to the {@code checkstyle} extension on any JVM component: applies the real
- * checkstyle plugin and maps the declared conventions onto its extension.
+ * The extension reaction of the {@code checkstyle} block, which applies Gradle's Checkstyle plugin to the project and
+ * configures it from the block.
  */
 public class CheckstyleReaction implements Reaction<Checkstyle, Project> {
 

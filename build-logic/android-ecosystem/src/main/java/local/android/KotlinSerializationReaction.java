@@ -5,9 +5,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Reacts to the {@code kotlinSerialization} extension on an android component:
- * applies the serialization compiler plugin (works under built-in Kotlin) and
- * optionally adds the JSON runtime.
+ * The extension reaction of {@link KotlinSerialization}. It applies the Kotlin serialization compiler plugin, and
+ * adds the JSON runtime when {@code jsonEnabled} is true.
  */
 public class KotlinSerializationReaction implements Reaction<KotlinSerialization, Project> {
 

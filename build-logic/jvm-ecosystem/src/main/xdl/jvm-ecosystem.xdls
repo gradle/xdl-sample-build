@@ -1,38 +1,39 @@
-// The JVM ecosystem project types. Shared records and traits live in :common
-// (local.common).
 package local.jvm
 
+// `build-logic/common/src/main/xdl/common.xdls` declares `local.common`.
 import local.common
 import xdl.gradle.bootstrap
 
-// ── multi-target ──────────────────────────────────────────────────────────────
+// region Targets
 
-/// Configuration for one Java version a multi-target component is built for.
-/// The version itself is the map key on `targets`.
+/// The configuration of one Java version of a component built for several
+/// versions. Its key in [HasJavaTargets.targets] is the version.
 record JvmTarget {
-  /// Dependencies for this version only, layered on top of the component's
-  /// common dependencies — e.g. a backport library that only the older
-  /// target needs, or an api that differs per version.
+  /// The dependencies of this version only, such as a backport library for an
+  /// older version. The code of this version also compiles and runs against
+  /// the dependencies of the component.
   dependencies: LibraryDependencies?
-  /// Test suites for this version. Each declared suite `<name>` becomes a
-  /// suite task `<name>Java<version>` (e.g. `testJava21`) whose sources live
-  /// in `src/<name>Java<version>/java`, sees the target's and the common
-  /// classes, and runs on this version's toolchain as part of `check`.
+  /// The test suites of this version. A suite declared as `<name>` becomes the suite
+  /// `<name>Java<version>`, such as `testJava21`, with its sources in
+  /// `src/<name>Java<version>/java`. Its tests run on this Java version, as part of
+  /// `check`, against the classes of `src/java<version>/java` and `src/common/java`.
   testing: Testing?
 }
 
-// ── traits ────────────────────────────────────────────────────────────────────
+// endregion
 
-/// Marker every JVM component carries; the attachment point for opt-in
-/// component features such as the `checkstyle` extension.
-trait JvmComponent {}
+// region Traits
 
-/// A component built for multiple Java versions from one shared codebase.
+/// A component that runs on the JVM. The `checkstyle` extension adds its block
+/// to every root with this trait.
+trait JvmComponent
+
+/// A component built for several Java versions.
 trait HasJavaTargets {
-  /// The Java versions to build for, each with optional per-version
-  /// configuration. Shared code lives in `src/common/java` and is compiled
-  /// once per target; per-version code lives in `src/java<version>/java`.
-  /// The component's toolchain is the minimum declared version.
+  /// The Java versions that the component is built for, each with its configuration.
+  /// Gradle compiles the common code, in `src/common/java`, with the toolchain of the
+  /// component, which has the lowest version. It compiles the code of each version, in
+  /// `src/java<version>/java`, with that version and against the common classes.
   ///
   ///     targets [
   ///       17: {},
@@ -41,56 +42,74 @@ trait HasJavaTargets {
   targets: [Int: JvmTarget]
 }
 
-// ── roots ─────────────────────────────────────────────────────────────────
+// endregion
 
-/// A library implemented using a single version of Java.
-root JavaLibrary with JvmComponent & HasJavaTarget & HasLibraryDependencies
-    & HasGroupAndVersion
-    & HasTesting & Defaults {
+// region Roots
+
+/// A library written in Java and built for one Java version.
+root JavaLibrary with JvmComponent &
+  HasJavaTarget &
+  HasLibraryDependencies &
+  HasGroupAndVersion &
+  HasTesting &
+  Defaults {
   javaLibrary {}
 }
 
-/// An application implemented using a single version of Java.
-root JavaApplication with JvmComponent & HasJavaTarget & HasJvmApplication
-    & HasGroupAndVersion
-    & HasApplicationDependencies & HasTesting & Defaults {
+/// An application written in Java and built for one Java version.
+root JavaApplication with JvmComponent &
+  HasJavaTarget &
+  HasJvmApplication &
+  HasGroupAndVersion &
+  HasApplicationDependencies &
+  HasTesting &
+  Defaults {
   javaApplication {}
 }
 
-/// A library built for multiple Java versions from one shared codebase
-/// (`src/common/java`), published as one component with a variant per version.
-root JvmLibrary with JvmComponent & HasJavaTargets & HasLibraryDependencies
-    & HasGroupAndVersion
-    & Defaults {
+/// A library built for several Java versions, with its common code in
+/// `src/common/java`. Gradle builds the code of each version as a feature variant.
+root JvmLibrary with JvmComponent &
+  HasJavaTargets &
+  HasLibraryDependencies &
+  HasGroupAndVersion &
+  Defaults {
   jvmLibrary {}
 }
 
-/// An application built for multiple Java versions from one shared codebase
-/// (`src/common/java`).
-root JvmApplication with JvmComponent & HasJavaTargets & HasJvmApplication
-    & HasGroupAndVersion
-    & HasApplicationDependencies & Defaults {
+/// An application built for several Java versions, with its common code in
+/// `src/common/java`.
+root JvmApplication with JvmComponent &
+  HasJavaTargets &
+  HasJvmApplication &
+  HasGroupAndVersion &
+  HasApplicationDependencies &
+  Defaults {
   jvmApplication {}
 }
 
-// ── checkstyle as an opt-in feature on any JVM component ─────────────────────
+// endregion
 
-/// Checkstyle checks for the component's sourcesets, run as part of `check`.
-/// Activating the block with all defaults expects the shared configuration at
-/// `config/checkstyle.xml` next to the settings file.
+// region Checkstyle extension
+
+/// The Checkstyle checks of the source sets of the component, run as part of
+/// `check`. When the block sets no property, Checkstyle reads its configuration
+/// from `config/checkstyle.xml` in the settings directory.
 extension Checkstyle for JvmComponent {
   checkstyle {
-    /// The Checkstyle tool version to run. When omitted, the version bundled
-    /// as the Gradle checkstyle plugin's default is used.
+    /// The version of Checkstyle to run. Without it, Gradle runs the default
+    /// version of its Checkstyle plugin.
     checkstyleVersion: String?
-    /// Directory holding the Checkstyle configuration, resolved against the
-    /// settings directory so one shared config serves every project. Defaults
-    /// to "config". Also sets `${config_loc}` for suppressions files
-    /// referenced from the main configuration.
+    /// The directory of the Checkstyle configuration, as a path from the
+    /// settings directory. The default is `config`. The configuration can refer
+    /// to the directory as `${config_loc}`, for example in the path of a
+    /// suppressions file.
     configDirectory: String?
-    /// The rules file, resolved against the settings directory. Defaults to
-    /// `checkstyle.xml` inside `configDirectory` — set this only when the
-    /// file has a different name or lives outside that directory.
+    /// The file of the Checkstyle configuration, as a path from the settings
+    /// directory. The default is `checkstyle.xml` in `configDirectory`. Set it
+    /// only for a file with another name, or outside that directory.
     configFile: String?
   }
 }
+
+// endregion

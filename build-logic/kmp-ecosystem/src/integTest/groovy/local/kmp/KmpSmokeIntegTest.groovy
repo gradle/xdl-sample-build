@@ -5,9 +5,9 @@ import local.common.AbstractEcosystemTest
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * Smoke: proves the plugin resolves from the composite, KGP runs on the xdl
- * distribution, the shared trait reactions bind from this plugin's descriptor,
- * and eager KMP wiring works in the restricted reaction context.
+ * The compilation of a Kotlin JVM library and of a Kotlin Multiplatform library, in a build that applies only this
+ * plugin. The plugin descriptor of this plugin binds the trait reactions of {@code local.common}, which configure the
+ * Kotlin JVM library.
  */
 class KmpSmokeIntegTest extends AbstractEcosystemTest {
 
@@ -72,7 +72,7 @@ class KmpSmokeIntegTest extends AbstractEcosystemTest {
         def deps = succeeds(":lib:dependencies", "--configuration", "jvmCompileClasspath")
 
         then:
-        deps.output.contains("org.apache.commons:commons-lang3:3.14.0") // commonMain reaches the jvm target
-        deps.output.contains("org.apache.commons:commons-text:1.11.0")  // per-target dependency
+        deps.output.contains("org.apache.commons:commons-lang3:3.14.0") // a dependency of `commonMain`
+        deps.output.contains("org.apache.commons:commons-text:1.11.0")  // a dependency of the `jvm` target only
     }
 }

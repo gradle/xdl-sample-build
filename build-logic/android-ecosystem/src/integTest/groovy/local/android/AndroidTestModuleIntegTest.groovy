@@ -2,6 +2,10 @@ package local.android
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The build of an instrumented test APK from an {@code androidTest} block, against a target application. See
+ * {@code AndroidTestReaction}.
+ */
 class AndroidTestModuleIntegTest extends AbstractAndroidEcosystemTest {
 
     def "androidTest module assembles an instrumented apk against the target application"() {

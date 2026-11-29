@@ -9,9 +9,10 @@ import local.common.JvmSupport;
 import java.util.List;
 
 /**
- * Reacts to the {@code androidLibrary} root: applies the official Android
- * library plugin (AGP 9, built-in Kotlin — no kotlin-android) and wires the
- * library-only surface. The shared surface rides AndroidSoftwareReaction.
+ * The root's reaction of an {@link AndroidLibrary} project. It applies the {@code com.android.library} plugin of the
+ * Android Gradle Plugin, and configures the properties of the {@code androidLibrary} block. The trait reaction
+ * {@link AndroidSoftwareReaction} configures the properties of {@link AndroidSoftware} when this reaction applies the
+ * plugin.
  */
 public class AndroidLibraryReaction implements Reaction<AndroidLibrary, Project> {
 

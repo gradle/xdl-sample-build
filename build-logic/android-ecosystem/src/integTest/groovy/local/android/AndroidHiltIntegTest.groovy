@@ -2,6 +2,10 @@ package local.android
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The setup of Hilt in a project that activates {@code hilt}, with and without the aggregating task. See
+ * {@code HiltReaction}.
+ */
 class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
 
     def "hilt annotated application compiles through ksp"() {
@@ -22,9 +26,9 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
 
         then:
         result.task(":app:assembleDebug").outcome == SUCCESS
-        // The schema default (enableAggregatingTask true) reaches the hilt plugin.
+        // With the schema default of `enableAggregatingTask`, the Hilt plugin registers its aggregating task.
         result.task(":app:hiltAggregateDepsDebug").outcome == SUCCESS
-        // KSP actually processed the hilt annotations.
+        // The Hilt compiler generated this class, through Kotlin Symbol Processing.
         findClassFile("app", "Hilt_MainApplication") != null
     }
 
@@ -49,7 +53,7 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
         then:
         result.task(":app:assembleDebug").outcome == SUCCESS
         result.task(":app:hiltAggregateDepsDebug") == null
-        // The non-aggregating path still processes the hilt annotations.
+        // Without the aggregating task, the Hilt compiler still generates this class.
         findClassFile("app", "Hilt_MainApplication") != null
     }
 

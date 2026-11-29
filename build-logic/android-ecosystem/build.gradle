@@ -1,7 +1,7 @@
 plugins {
     id 'java-gradle-plugin'
     id 'xdl-gradle-plugin'
-    id 'groovy' // for Spock testing
+    id 'groovy' // the integration tests are Spock specifications in Groovy
 }
 
 repositories {
@@ -10,17 +10,16 @@ repositories {
 }
 
 dependencies {
-    // Two roles: schema composition for codegen (local.common
-    // types) AND the compiled facade classes the reactions compile against.
+    // The schema imports `local.common`, the schema of `:common`. The reactions use the facades and the helpers of
+    // `:common`, and the plugin descriptor binds its `HasGroupAndVersionReaction`.
     api project(':common')
-    // The reactions apply and configure the official Android Gradle Plugin.
+    // The reactions apply the plugins of the Android Gradle Plugin (AGP), and configure their extensions.
     implementation 'com.android.tools.build:gradle:9.3.1'
-    // Kotlin compiler-plugin gradle plugins the feature extensions apply.
+    // The extension reactions apply the Gradle plugins of these Kotlin compiler plugins.
     implementation 'org.jetbrains.kotlin:kotlin-serialization:2.2.21'
     implementation 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.2.21'
-    // KSP-family gradle plugins (hilt, room).
-    // 2.3.x is the KSP line that supports AGP built-in Kotlin (the 2.2.21-2.0.x
-    // line hard-fails with "KSP is not compatible with built-in Kotlin").
+    // The extension reactions of Hilt and Room apply these plugins. Hilt and Room run their compilers with Kotlin
+    // Symbol Processing (KSP).
     implementation 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.11'
     implementation 'com.google.dagger:hilt-android-gradle-plugin:2.60.1'
     implementation 'androidx.room:room-gradle-plugin:2.8.4'
@@ -36,11 +35,10 @@ testing {
             }
             targets.all {
                 testTask.configure {
-                    // The scaffolded test builds are .gradle.xdl scripts, so they must run
-                    // the same xdl-enabled distribution that is running this build.
+                    // The test builds run on the XDL-enabled distribution that runs this build, since their scripts
+                    // are `.gradle.xdl` files.
                     systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
-                    // The plugin under test resolves as a real included build (the whole
-                    // multi-project build-logic build).
+                    // The test builds include the `build-logic` build to resolve the plugin under test.
                     systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
                 }
             }

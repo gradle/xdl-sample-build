@@ -5,9 +5,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Maps an application component's dependencies onto the main sourceset's
- * configurations (no api). Applies no plugin itself — it reacts once the
- * root's reaction has applied one.
+ * The reaction that adds the dependencies of a {@link HasApplicationDependencies} component to the configurations
+ * of the main source set. It waits for the {@code java} plugin; see {@link PluginSupport#whenPluginApplied}.
  */
 public class HasApplicationDependenciesReaction implements Reaction<HasApplicationDependencies, Project> {
 
@@ -15,8 +14,8 @@ public class HasApplicationDependenciesReaction implements Reaction<HasApplicati
     public void on(HasApplicationDependencies data, Project context, ReactionScope scope) {
         BasicDependencies dependencies = data.dependencies().getOrNull();
         if (dependencies != null) {
-            JvmSupport.requirePlugin(context, "java", "HasApplicationDependencies");
-            JvmSupport.linkMainDependencies(context, dependencies);
+            PluginSupport.whenPluginApplied(context, "java", "HasApplicationDependencies", () ->
+                    JvmSupport.linkMainDependencies(context, dependencies));
         }
     }
 }

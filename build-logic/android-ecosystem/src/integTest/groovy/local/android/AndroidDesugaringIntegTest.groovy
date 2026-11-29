@@ -2,12 +2,16 @@ package local.android
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * Core library desugaring in an Android library with no {@code coreLibraryDesugaring} block. See
+ * {@code AndroidSupport}.
+ */
 class AndroidDesugaringIntegTest extends AbstractAndroidEcosystemTest {
 
     def "desugared java time api compiles at min sdk 21"() {
         given:
         writeAndroidDefaultSettings(["lib"])
-        // jdkVersion 17 > 8 -> desugaring auto-enables by convention; no block needed.
+        // The settings default sets `jdkVersion` to 17.
         file("lib/build.gradle.xdl", '''
             androidLibrary {
               namespace "org.example.lib"

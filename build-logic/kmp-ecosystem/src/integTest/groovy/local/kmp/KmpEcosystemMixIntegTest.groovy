@@ -5,8 +5,9 @@ import local.common.AbstractEcosystemTest
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * Double-binding sanity check: both ecosystem plugins applied in one build bind
- * the shared common trait reactions twice; the wiring must stay idempotent.
+ * The configuration of a Java library and a Kotlin JVM library, in a build that applies the JVM and the Kotlin
+ * Multiplatform ecosystem plugins. The plugin descriptors of both plugins bind the trait reactions of
+ * {@code local.common}. Gradle registers each of these reactions once.
  */
 class KmpEcosystemMixIntegTest extends AbstractEcosystemTest {
 
@@ -57,8 +58,6 @@ class KmpEcosystemMixIntegTest extends AbstractEcosystemTest {
         result.task(":kotlin-lib:compileKotlin").outcome == SUCCESS
 
         when:
-        // Shared dependency reactions are bound by both descriptors — the module
-        // dependency must not be duplicated or misrouted.
         def deps = succeeds(":java-lib:dependencies", "--configuration", "compileClasspath")
 
         then:

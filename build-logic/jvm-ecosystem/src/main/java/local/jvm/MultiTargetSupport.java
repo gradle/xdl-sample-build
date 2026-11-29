@@ -18,20 +18,23 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Multi-version target wiring for the jvmLibrary/jvmApplication roots.
- * Jvm-plugin-only; the shared linking logic lives in :common's {@link JvmSupport}.
+ * The helpers that build the targets of a component with {@link HasJavaTargets}, one source set and one feature
+ * variant for each Java version.
  */
 final class MultiTargetSupport {
 
     private MultiTargetSupport() {
     }
 
-    /** The main sourceset holds the code shared by all targets: src/common/java. */
     static void setupCommonSourceSet(Project project, SourceSet commonSources) {
         commonSources.getJava().setSrcDirs(Collections.singleton(project.file("src/common/java")));
     }
 
-    /** The component's toolchain is the minimum of the target versions. */
+    /**
+     * Sets the toolchain of the project to the lowest of {@code versions}.
+     *
+     * @throws java.util.NoSuchElementException when {@code versions} is empty.
+     */
     static void linkMinimumToolchain(Project project, Set<Integer> versions) {
         int min = versions.stream().mapToInt(Integer::intValue).min().orElseThrow();
         project.getExtensions().getByType(JavaPluginExtension.class)
@@ -39,8 +42,10 @@ final class MultiTargetSupport {
     }
 
     /**
-     * Creates the per-version sourceset + feature, pins its compiler to the target
-     * toolchain, shares the common sources/dependencies, and hooks assemble.
+     * The source set {@code java<version>} of the target {@code version}, which a feature variant of the component
+     * uses. Its code compiles with the compiler of that version, against the output of {@code commonSources}. It
+     * inherits the {@code implementation}, {@code compileOnly} and {@code runtimeOnly} dependencies of
+     * {@code commonSources}, and not its {@code api} dependencies. {@code assemble} builds its output.
      */
     static SourceSet createTargetSourceSet(Project project, int version, SourceSet commonSources) {
         JavaPluginExtension javaExtension = project.getExtensions().getByType(JavaPluginExtension.class);
@@ -52,28 +57,37 @@ final class MultiTargetSupport {
                 task.getJavaCompiler().set(toolchains.compilerFor(spec ->
                         spec.getLanguageVersion().set(JavaLanguageVersion.of(version)))));
 
-        // Depend on the common sources' output.
         project.getConfigurations().getByName(sourceSet.getImplementationConfigurationName())
                 .getDependencies().add(project.getDependencies().create(commonSources.getOutput()));
 
-        // Extend the common dependency scopes.
         extendConfiguration(project, sourceSet.getImplementationConfigurationName(), commonSources.getImplementationConfigurationName());
         extendConfiguration(project, sourceSet.getCompileOnlyConfigurationName(), commonSources.getCompileOnlyConfigurationName());
         extendConfiguration(project, sourceSet.getRuntimeOnlyConfigurationName(), commonSources.getRuntimeOnlyConfigurationName());
 
-        // Assemble includes all targets.
         project.getTasks().named("assemble").configure(task -> task.dependsOn(sourceSet.getOutput()));
 
         return sourceSet;
     }
 
-    /** Extends {@code name} from {@code extendedName}; both must already exist. */
+    /**
+     * Makes the configuration {@code name} extend from the configuration {@code extendedName}.
+     *
+     * @throws org.gradle.api.artifacts.UnknownConfigurationException when the project has no configuration named
+     *     {@code name} or {@code extendedName}.
+     */
     static void extendConfiguration(Project project, String name, String extendedName) {
         project.getConfigurations().getByName(name)
                 .extendsFrom(project.getConfigurations().getByName(extendedName));
     }
 
-    /** Maps a target's dependencies onto its sourceset (registerFeature created its api). */
+    /**
+     * Adds the dependencies of a target to its source set. The feature variant of a source set of
+     * {@link #createTargetSourceSet} gives it an {@code api} configuration, also without the {@code java-library}
+     * plugin.
+     *
+     * @throws org.gradle.api.artifacts.UnknownConfigurationException when {@code sourceSet} has no {@code api}
+     *     configuration and {@code dependencies} declares an {@code api} dependency.
+     */
     static void linkSourceSetDependencies(Project project, SourceSet sourceSet, LibraryDependencies dependencies) {
         JvmSupport.addDependencies(project, sourceSet.getApiConfigurationName(), dependencies.api().getOrElse(List.of()));
         JvmSupport.addDependencies(project, sourceSet.getImplementationConfigurationName(), dependencies.implementation().getOrElse(List.of()));
@@ -82,9 +96,9 @@ final class MultiTargetSupport {
     }
 
     /**
-     * Per-target testing: each declared suite becomes a suite named
-     * {@code <name>Java<version>} that sees the target sourceset's output and runs
-     * on that target's toolchain.
+     * Registers a suite {@code <name>Java<version>} for each suite {@code <name>} of {@code testing}. Its tests run
+     * on Java {@code version}, as part of {@code check}, against the output of {@code targetSourceSet} and of the
+     * {@code main} source set.
      */
     static void linkTargetTesting(Project project, int version, SourceSet targetSourceSet, Testing testing) {
         Map<String, JvmTestSuite> suites = testing.suites().getOrElse(Map.of());
@@ -97,7 +111,6 @@ final class MultiTargetSupport {
             String suiteName = name + "Java" + version;
             var registered = testingExtension.getSuites().register(suiteName, org.gradle.api.plugins.jvm.JvmTestSuite.class, suite -> {
                 JvmSupport.configureSuite(project, suite, declared);
-                // The suite tests the target's classes plus the common classes.
                 project.getDependencies().add(suite.getSources().getImplementationConfigurationName(),
                         targetSourceSet.getOutput());
                 project.getDependencies().add(suite.getSources().getImplementationConfigurationName(),

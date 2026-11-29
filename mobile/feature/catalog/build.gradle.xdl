@@ -4,7 +4,7 @@ composeFeature {
     implementation [
       { project ":mobile:design-system" },
       { project ":mobile:data" },
-      { project ":mobile:network" }
+      { project ":mobile:network" },
     ]
   }
 }

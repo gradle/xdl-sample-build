@@ -6,11 +6,11 @@ jvmApplication {
       "com.fasterxml.jackson.core:jackson-databind:2.18.2",
       { project ":shared:api-contract" },
       { project ":server:platform:security" },
-      { project ":shared:logging" }
+      { project ":shared:logging" },
     ]
   }
   targets [
     17: {},
-    21: {}
+    21: {},
   ]
 }

@@ -4,6 +4,10 @@ import local.common.AbstractEcosystemTest
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The tests of the {@code jvm} target of a Kotlin Multiplatform component, which {@code KotlinSupport.linkJvmTesting}
+ * configures.
+ */
 class KmpTestingIntegTest extends AbstractEcosystemTest {
 
     @Override
@@ -97,7 +101,7 @@ class KmpTestingIntegTest extends AbstractEcosystemTest {
             ''')
 
         when:
-        // Running jvmTest proves the suite is wired into jvm testing, not just registered.
+        // The test runs `jvmTest`, and not the task of the suite, to assert that `jvmTest` runs the suite too.
         def result = succeeds(":lib:jvmTest")
 
         then:

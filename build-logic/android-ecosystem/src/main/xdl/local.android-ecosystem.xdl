@@ -1,16 +1,15 @@
-// PluginDefaults descriptor — filename = plugin id. Registration + reactions only.
 plugin {
   displayName "Android Ecosystem Experimental XDL Plugin"
   description "Experimental xdl project types for Android components"
   reactions [
-    :local.android.AndroidLibraryReaction
-    :local.android.AndroidApplicationReaction
-    :local.android.AndroidTestReaction
-    :local.android.AndroidSoftwareReaction
-    :local.android.ComposeReaction
-    :local.android.HiltReaction
-    :local.android.RoomReaction
-    :local.android.KotlinSerializationReaction
-    :local.common.HasGroupAndVersionReaction
+    :local.android.AndroidLibraryReaction,
+    :local.android.AndroidApplicationReaction,
+    :local.android.AndroidTestReaction,
+    :local.android.AndroidSoftwareReaction,
+    :local.android.ComposeReaction,
+    :local.android.HiltReaction,
+    :local.android.RoomReaction,
+    :local.android.KotlinSerializationReaction,
+    :local.common.HasGroupAndVersionReaction,
   ]
 }

@@ -3,9 +3,9 @@ package local.android
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * Smoke: proves AGP runs on the xdl distribution, built-in Kotlin compiles
- * Kotlin sources without kotlin-android, and the plugin resolves from the
- * composite.
+ * The build of a minimal Android library on the XDL-enabled distribution, with the plugin under test from an included
+ * build. The built-in Kotlin of the Android Gradle Plugin compiles its Kotlin source, with no {@code kotlin-android}
+ * plugin.
  */
 class AndroidSmokeIntegTest extends AbstractAndroidEcosystemTest {
 

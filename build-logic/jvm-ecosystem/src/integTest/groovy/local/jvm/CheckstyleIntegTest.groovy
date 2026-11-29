@@ -4,6 +4,10 @@ import local.common.AbstractEcosystemTest
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The Checkstyle checks of a {@code javaLibrary} whose {@code checkstyle} block sets no property
+ * ({@link CheckstyleReaction}).
+ */
 class CheckstyleIntegTest extends AbstractEcosystemTest {
 
     def setup() {

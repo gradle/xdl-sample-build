@@ -2,6 +2,10 @@ package local.android
 
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
+/**
+ * The configuration of an Android application from an {@code androidApplication} block, checked on the build of its
+ * APK. See {@code AndroidApplicationReaction}.
+ */
 class AndroidApplicationIntegTest extends AbstractAndroidEcosystemTest {
 
     def "debug apk assembles with application identity"() {

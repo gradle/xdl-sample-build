@@ -5,8 +5,8 @@ import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
 
 /**
- * Copies the declared group/version onto the project. Needs no plugin, so there
- * is no hasPlugin gate.
+ * The reaction that sets the group and the version of a {@link HasGroupAndVersion} project. Unlike the other trait
+ * reactions, it waits for no plugin, since the group and the version are properties of the project.
  */
 public class HasGroupAndVersionReaction implements Reaction<HasGroupAndVersion, Project> {
 

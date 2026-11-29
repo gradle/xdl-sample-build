@@ -12,9 +12,9 @@ import local.common.Testing;
 import java.util.Map;
 
 /**
- * Reacts to the {@code jvmLibrary} root: applies the official Java library
- * plugin and wires the multi-version target machinery. Common dependencies land
- * on the main (common) sourceset via the HasLibraryDependencies trait reaction.
+ * The root's reaction of a {@code jvmLibrary} project. It applies the plugin that trait reactions of the project
+ * configure ({@link local.common.PluginSupport#whenPluginApplied}). The source set of each target inherits the
+ * dependencies of the component, which {@link local.common.HasLibraryDependenciesReaction} adds to {@code main}.
  */
 public class JvmLibraryReaction implements Reaction<JvmLibrary, Project> {
 
@@ -36,7 +36,6 @@ public class JvmLibraryReaction implements Reaction<JvmLibrary, Project> {
             if (dependencies != null) {
                 MultiTargetSupport.linkSourceSetDependencies(context, sourceSet, dependencies);
             }
-            // Per-target api extends the common api.
             MultiTargetSupport.extendConfiguration(context,
                     sourceSet.getApiConfigurationName(), commonSources.getApiConfigurationName());
             Testing testing = target.testing().getOrNull();

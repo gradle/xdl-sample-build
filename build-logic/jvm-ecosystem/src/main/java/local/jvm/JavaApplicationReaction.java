@@ -6,8 +6,8 @@ import org.gradle.api.xdl.ReactionScope;
 import local.common.JvmSupport;
 
 /**
- * Reacts to the {@code javaApplication} root: applies the official application
- * plugin. The default test suite unconditionally uses JUnit Jupiter.
+ * The root's reaction of a {@code javaApplication} project. It applies the plugin that trait reactions of the
+ * project configure ({@link local.common.PluginSupport#whenPluginApplied}).
  */
 public class JavaApplicationReaction implements Reaction<JavaApplication, Project> {
 
