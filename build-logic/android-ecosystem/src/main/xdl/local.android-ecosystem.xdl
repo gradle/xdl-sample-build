@@ -1,6 +1,6 @@
 plugin {
-  displayName "Android Ecosystem Experimental XDL Plugin"
-  description "Experimental xdl project types for Android components"
+  displayName "Acme Store Android Ecosystem"
+  description "Android applications, libraries and tests"
   reactions [
     :local.android.AndroidLibraryReaction,
     :local.android.AndroidApplicationReaction,

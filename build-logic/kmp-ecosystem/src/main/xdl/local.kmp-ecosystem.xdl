@@ -1,6 +1,6 @@
 plugin {
-  displayName "KMP Ecosystem Experimental XDL Plugin"
-  description "Experimental xdl project types for Kotlin and Kotlin Multiplatform components"
+  displayName "Acme Store Kotlin Ecosystem"
+  description "Kotlin applications and libraries"
   reactions [
     :local.kmp.KotlinJvmLibraryReaction,
     :local.kmp.KotlinJvmApplicationReaction,
