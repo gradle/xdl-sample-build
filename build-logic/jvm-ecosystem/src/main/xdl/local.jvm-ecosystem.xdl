@@ -1,6 +1,6 @@
 plugin {
-  displayName "JVM Ecosystem Experimental XDL Plugin"
-  description "Experimental xdl project types for JVM components"
+  displayName "Acme Store JVM Ecosystem"
+  description "Java applications and libraries"
   reactions [
     :local.jvm.JavaLibraryReaction,
     :local.jvm.JavaApplicationReaction,
