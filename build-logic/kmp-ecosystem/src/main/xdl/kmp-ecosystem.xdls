@@ -9,8 +9,8 @@ import xdl.gradle.bootstrap
 
 /// A Kotlin Multiplatform component that can restrict its sources to an older Kotlin version than the compiler's.
 trait HasKotlinLanguageVersion {
-  /// The Kotlin language version and API version of every source set, such as `"1.9"` or `"2.0"`. For example, a
-  /// library sets `"1.9"` for consumers that compile with Kotlin 1.9. When it is not set, the compiler's default
+  /// The Kotlin language version and API version of every source set, such as `"2.0"` or `"2.1"`. For example, a
+  /// library sets `"2.0"` for consumers that compile with Kotlin 2.0. When it is not set, the compiler's default
   /// applies.
   languageVersion: String?
 }

@@ -204,7 +204,7 @@ extension Hilt for AndroidSoftware {
 /// `@Database` classes with no further setup. Room generates Kotlin code.
 extension Room for AndroidSoftware {
   room {
-    /// The version of the Room runtime, KTX and compiler artifacts. When omitted, it is 2.8.4.
+    /// The version of the Room runtime, KTX and compiler artifacts. When omitted, it is 2.8.5.
     version: String?
     /// The directory, relative to the project directory, where Room exports a JSON schema for each database
     /// version, such as `"schemas"`. Commit the exported files, since Room computes auto-migrations from them.

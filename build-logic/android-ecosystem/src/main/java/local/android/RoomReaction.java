@@ -10,7 +10,7 @@ import org.gradle.api.xdl.ReactionScope;
  */
 public class RoomReaction implements Reaction<Room, Project> {
 
-    static final String DEFAULT_ROOM_VERSION = "2.8.4";
+    static final String DEFAULT_ROOM_VERSION = "2.8.5";
 
     @Override
     public void on(Room data, Project context, ReactionScope scope) {

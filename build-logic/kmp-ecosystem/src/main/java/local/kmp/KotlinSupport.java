@@ -52,8 +52,8 @@ final class KotlinSupport {
      * compilations that exist.
      *
      * <p>Without it, both compilers would target the version of the JDK that runs Gradle. On a JDK newer than Kotlin
-     * supports, such as JDK 25 with Kotlin 2.2.21, Kotlin falls back to an older target. Its check that the Java and
-     * the Kotlin targets match then fails the build.
+     * supports, Kotlin falls back to an older target. Its check that the Java and the Kotlin targets match then fails
+     * the build.
      */
     static void configureJvmTarget(KotlinJvmTarget target, int jdkVersion) {
         target.getCompilerOptions().getJvmTarget()

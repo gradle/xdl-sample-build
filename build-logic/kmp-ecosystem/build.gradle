@@ -13,7 +13,7 @@ dependencies {
     // project extend and return. The reactions also call `JvmSupport` and `PluginSupport`.
     api project(':common')
     // The reactions apply and configure the Kotlin JVM and the Kotlin Multiplatform plugins.
-    implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21'
+    implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
 }
 
 testing {

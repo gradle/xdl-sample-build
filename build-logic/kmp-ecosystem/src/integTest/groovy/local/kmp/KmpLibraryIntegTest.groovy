@@ -84,7 +84,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         writeSettings(["lib"])
         file("lib/build.gradle.xdl", '''
             kotlinLibrary {
-              languageVersion "1.9"
+              languageVersion "2.0"
               targets {
                 jvm {}
               }
@@ -102,8 +102,8 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         def result = succeeds(":lib:compileKotlinJvm")
 
         then:
-        // A warning that language version 1.9 is deprecated shows that the compilation uses it.
-        result.output.contains("1.9")
+        // A warning that language version 2.0 is deprecated shows that the compilation uses it.
+        result.output.contains("Language version 2.0 is deprecated")
         result.task(":lib:compileKotlinJvm").outcome == SUCCESS
     }
 
