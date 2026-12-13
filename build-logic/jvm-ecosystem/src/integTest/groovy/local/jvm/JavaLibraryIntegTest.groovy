@@ -48,6 +48,52 @@ class JavaLibraryIntegTest extends AbstractEcosystemTest {
         result.task(":lib:test").outcome == SUCCESS
     }
 
+    def "a custom test suite runs against the main classes when it lists the project"() {
+        given:
+        writeDefaultSettings(["lib"])
+        file("lib/build.gradle.xdl", '''
+            javaLibrary {
+              testing {
+                suites [
+                  integTest: {
+                    dependencies {
+                      implementation [{ project ":lib" }]
+                    }
+                  },
+                ]
+              }
+            }
+            ''')
+        file("lib/src/main/java/org/example/Thing.java", '''
+            package org.example;
+
+            public class Thing {
+                public static int one() {
+                    return 1;
+                }
+            }
+            ''')
+        file("lib/src/integTest/java/org/example/ThingIntegTest.java", '''
+            package org.example;
+
+            import org.junit.jupiter.api.Test;
+            import static org.junit.jupiter.api.Assertions.assertEquals;
+
+            class ThingIntegTest {
+                @Test
+                void one() {
+                    assertEquals(1, Thing.one());
+                }
+            }
+            ''')
+
+        when:
+        def result = succeeds(":lib:integTest")
+
+        then:
+        result.task(":lib:integTest").outcome == SUCCESS
+    }
+
     def "java version in script overrides settings default and selects toolchain"() {
         given:
         writeDefaultSettings(["lib"])

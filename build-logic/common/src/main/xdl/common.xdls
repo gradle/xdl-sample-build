@@ -119,6 +119,10 @@ trait HasTesting {
   ///       ]
   ///     }
   ///
+  /// As in Gradle, only the default `test` suite compiles and runs against the main classes of the component. To give
+  /// them to another suite, list the project in the dependencies of that suite, such as
+  /// `integTest: { dependencies { implementation [{ project ":lib" }] } }` in the project `:lib`.
+  ///
   /// When omitted, the component has only its default `test` suite, on JUnit Jupiter.
   testing: Testing?
 }
