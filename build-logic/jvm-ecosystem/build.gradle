@@ -30,6 +30,9 @@ testing {
                     // Each test build includes the `build-logic` build in its plugin management, and resolves
                     // the plugin under test from it.
                     systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
+                    // The test builds of the three modules share one TestKit Gradle user home, in the Gradle user
+                    // home of this build, which CI caches. TestKit's default, under `build/`, starts empty on CI.
+                    systemProperty 'org.gradle.testkit.dir', new File(gradle.gradleUserHomeDir, 'xdl-sample-build-testkit').absolutePath
                 }
             }
         }

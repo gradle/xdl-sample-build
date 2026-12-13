@@ -13,7 +13,7 @@ dependencies {
     // project extend and return. The reactions also call `JvmSupport` and `PluginSupport`.
     api project(':common')
     // The reactions apply and configure the Kotlin JVM and the Kotlin Multiplatform plugins.
-    implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21'
+    implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
 }
 
 testing {
@@ -32,6 +32,9 @@ testing {
                     // Those builds include `build-logic`, the build of this project, to build the plugin under test
                     // from its sources.
                     systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
+                    // The test builds of the three modules share one TestKit Gradle user home, in the Gradle user
+                    // home of this build, which CI caches. TestKit's default, under `build/`, starts empty on CI.
+                    systemProperty 'org.gradle.testkit.dir', new File(gradle.gradleUserHomeDir, 'xdl-sample-build-testkit').absolutePath
                 }
             }
         }

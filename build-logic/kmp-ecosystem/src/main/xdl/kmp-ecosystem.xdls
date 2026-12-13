@@ -9,8 +9,8 @@ import xdl.gradle.bootstrap
 
 /// A Kotlin Multiplatform component that can restrict its sources to an older Kotlin version than the compiler's.
 trait HasKotlinLanguageVersion {
-  /// The Kotlin language version and API version of every source set, such as `"1.9"` or `"2.0"`. For example, a
-  /// library sets `"1.9"` for consumers that compile with Kotlin 1.9. When it is not set, the compiler's default
+  /// The Kotlin language version and API version of every source set, such as `"2.0"` or `"2.1"`. For example, a
+  /// library sets `"2.0"` for consumers that compile with Kotlin 2.0. When it is not set, the compiler's default
   /// applies.
   languageVersion: String?
 }
@@ -142,7 +142,8 @@ record KmpApplicationTargets {
 // region Roots
 
 /// A Kotlin library for one Java version, with its sources in `src/main/kotlin`.
-root KotlinJvmLibrary with HasJavaTarget &
+root KotlinJvmLibrary with JvmLibraryComponent &
+  HasJavaTarget &
   HasLibraryDependencies &
   HasTesting &
   HasGroupAndVersion &
@@ -162,7 +163,7 @@ root KotlinJvmApplication with HasJavaTarget &
 
 /// A Kotlin Multiplatform library. The build compiles its common code, in `src/commonMain/kotlin`, for each target
 /// that it declares.
-root KotlinLibrary with HasKotlinLanguageVersion & HasGroupAndVersion & Defaults {
+root KotlinLibrary with JvmLibraryComponent & HasKotlinLanguageVersion & HasGroupAndVersion & Defaults {
   kotlinLibrary {
     /// The dependencies of the common code, the `commonMain` source set, which every target has too. Declare the
     /// dependencies of one target only in the block of that target.

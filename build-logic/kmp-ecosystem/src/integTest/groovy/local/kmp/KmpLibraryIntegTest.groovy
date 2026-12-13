@@ -2,6 +2,7 @@ package local.kmp
 
 import local.common.AbstractEcosystemTest
 
+import static org.gradle.testkit.runner.TaskOutcome.SKIPPED
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
@@ -83,7 +84,7 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         writeSettings(["lib"])
         file("lib/build.gradle.xdl", '''
             kotlinLibrary {
-              languageVersion "1.9"
+              languageVersion "2.0"
               targets {
                 jvm {}
               }
@@ -101,13 +102,16 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         def result = succeeds(":lib:compileKotlinJvm")
 
         then:
-        // A warning that language version 1.9 is deprecated shows that the compilation uses it.
-        result.output.contains("1.9")
+        // A warning that language version 2.0 is deprecated shows that the compilation uses it.
+        result.output.contains("Language version 2.0 is deprecated")
         result.task(":lib:compileKotlinJvm").outcome == SUCCESS
     }
 
     def "node and native targets register their tasks and receive their dependencies"() {
         given:
+        // The node target applies the npm resolver of the Kotlin Gradle plugin, which reads the plugins of the root
+        // project. With isolated projects, that read fails the build.
+        isolatedProjects = false
         writeSettings(["lib"])
         file("lib/build.gradle.xdl", '''
             kotlinLibrary {
@@ -142,5 +146,25 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         then:
         nodeDeps.output.contains("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
         nativeDeps.output.contains("com.squareup.okio:okio:3.9.1")
+    }
+
+    def "jvmRun of a library is disabled"() {
+        given:
+        writeSettings(["lib"])
+        file("lib/build.gradle.xdl", '''
+            kotlinLibrary {
+              targets {
+                jvm {
+                  jdkVersion 17
+                }
+              }
+            }
+            ''')
+
+        when:
+        def result = succeeds(":lib:jvmRun")
+
+        then:
+        result.task(":lib:jvmRun").outcome == SKIPPED
     }
 }

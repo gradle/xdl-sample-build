@@ -52,8 +52,8 @@ final class KotlinSupport {
      * compilations that exist.
      *
      * <p>Without it, both compilers would target the version of the JDK that runs Gradle. On a JDK newer than Kotlin
-     * supports, such as JDK 25 with Kotlin 2.2.21, Kotlin falls back to an older target. Its check that the Java and
-     * the Kotlin targets match then fails the build.
+     * supports, Kotlin falls back to an older target. Its check that the Java and the Kotlin targets match then fails
+     * the build.
      */
     static void configureJvmTarget(KotlinJvmTarget target, int jdkVersion) {
         target.getCompilerOptions().getJvmTarget()
@@ -67,17 +67,12 @@ final class KotlinSupport {
     }
 
     /**
-     * Disables the {@code jvmRun} task of {@code project}, when it exists at the call. The Kotlin Gradle plugin (KGP)
-     * registers {@code jvmRun} for every jvm target, also in a library.
-     *
-     * <p>TODO: Disable the {@code jvmRun} task of a library. Today KGP registers it at its {@code FinaliseDsl} stage,
-     * after the evaluation of the build script, which runs the reactions. This function then finds no {@code jvmRun}
-     * task.
+     * Disables the {@code jvmRun} task of {@code project}. The Kotlin Gradle plugin (KGP) registers {@code jvmRun} for
+     * every jvm target, also in a library, at its {@code FinaliseDsl} stage, after the reactions run. The filter on the
+     * name also catches a task that KGP registers after this call.
      */
     static void disableJvmRun(Project project) {
-        if (project.getTasks().getNames().contains("jvmRun")) {
-            project.getTasks().named("jvmRun").configure(task -> task.setEnabled(false));
-        }
+        project.getTasks().named(name -> name.equals("jvmRun")).configureEach(task -> task.setEnabled(false));
     }
 
     /**

@@ -34,6 +34,14 @@ jobs:
         with:
           validate-wrappers: true
           allow-snapshot-wrappers: true
+          # `xdl-sample-build-testkit` is the Gradle user home of the test builds of `build-logic`, set in their
+          # test tasks.
+          gradle-home-cache-includes: |
+            caches
+            notifications
+            xdl-sample-build-testkit
+          gradle-home-cache-excludes: |
+            xdl-sample-build-testkit/daemon
 
       - name: Build
         run: ./gradlew --continue --stacktrace build

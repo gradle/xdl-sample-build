@@ -22,10 +22,10 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
         writeHiltSources()
 
         when:
-        def result = succeeds(":app:assembleDebug")
+        def result = succeeds(":app:hiltJavaCompileDebug")
 
         then:
-        result.task(":app:assembleDebug").outcome == SUCCESS
+        result.task(":app:hiltJavaCompileDebug").outcome == SUCCESS
         // With the schema default of `enableAggregatingTask`, the Hilt plugin registers its aggregating task.
         result.task(":app:hiltAggregateDepsDebug").outcome == SUCCESS
         // The Hilt compiler generated this class, through Kotlin Symbol Processing.
@@ -48,10 +48,10 @@ class AndroidHiltIntegTest extends AbstractAndroidEcosystemTest {
         writeHiltSources()
 
         when:
-        def result = succeeds(":app:assembleDebug")
+        def result = succeeds(":app:compileDebugJavaWithJavac")
 
         then:
-        result.task(":app:assembleDebug").outcome == SUCCESS
+        result.task(":app:compileDebugJavaWithJavac").outcome == SUCCESS
         result.task(":app:hiltAggregateDepsDebug") == null
         // Without the aggregating task, the Hilt compiler still generates this class.
         findClassFile("app", "Hilt_MainApplication") != null

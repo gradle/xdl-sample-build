@@ -14,15 +14,15 @@ dependencies {
     // `:common`, and the plugin descriptor binds its `HasGroupAndVersionReaction`.
     api project(':common')
     // The reactions apply the plugins of the Android Gradle Plugin (AGP), and configure their extensions.
-    implementation 'com.android.tools.build:gradle:9.3.1'
+    implementation 'com.android.tools.build:gradle:9.5.3'
     // The extension reactions apply the Gradle plugins of these Kotlin compiler plugins.
-    implementation 'org.jetbrains.kotlin:kotlin-serialization:2.2.21'
-    implementation 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.2.21'
+    implementation 'org.jetbrains.kotlin:kotlin-serialization:2.4.21'
+    implementation 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.21'
     // The extension reactions of Hilt and Room apply these plugins. Hilt and Room run their compilers with Kotlin
     // Symbol Processing (KSP).
-    implementation 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.11'
-    implementation 'com.google.dagger:hilt-android-gradle-plugin:2.60.1'
-    implementation 'androidx.room:room-gradle-plugin:2.8.4'
+    implementation 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15'
+    implementation 'com.google.dagger:hilt-android-gradle-plugin:2.61'
+    implementation 'androidx.room:room-gradle-plugin:2.8.5'
 }
 
 testing {
@@ -40,6 +40,9 @@ testing {
                     systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
                     // The test builds include the `build-logic` build to resolve the plugin under test.
                     systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
+                    // The test builds of the three modules share one TestKit Gradle user home, in the Gradle user
+                    // home of this build, which CI caches. TestKit's default, under `build/`, starts empty on CI.
+                    systemProperty 'org.gradle.testkit.dir', new File(gradle.gradleUserHomeDir, 'xdl-sample-build-testkit').absolutePath
                 }
             }
         }

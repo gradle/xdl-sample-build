@@ -10,7 +10,7 @@ import org.gradle.api.xdl.ReactionScope;
  */
 public class HiltReaction implements Reaction<Hilt, Project> {
 
-    static final String HILT_VERSION = "2.60.1";
+    static final String HILT_VERSION = "2.61";
 
     @Override
     public void on(Hilt data, Project context, ReactionScope scope) {
