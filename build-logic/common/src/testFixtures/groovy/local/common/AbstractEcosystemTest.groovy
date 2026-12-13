@@ -94,11 +94,32 @@ abstract class AbstractEcosystemTest extends Specification {
         runner(arguments).buildAndFail()
     }
 
+    /**
+     * The init script of every test build. Gradle deletes the caches of an older Gradle version from the TestKit
+     * Gradle user home one day after their last use, instead of 7 days for a snapshot and 30 for a release. Gradle
+     * never deletes the caches of the version that runs, nor of a newer one.
+     */
+    private static final File CACHE_RETENTION_INIT_SCRIPT = writeCacheRetentionInitScript()
+
+    private static File writeCacheRetentionInitScript() {
+        File script = File.createTempFile('cache-retention', '.init.gradle')
+        script.deleteOnExit()
+        script.text = '''\
+            beforeSettings { settings ->
+                settings.caches {
+                    snapshotWrappers.removeUnusedEntriesAfterDays = 1
+                    releasedWrappers.removeUnusedEntriesAfterDays = 1
+                }
+            }
+            '''.stripIndent()
+        script
+    }
+
     private GradleRunner runner(String... arguments) {
         GradleRunner.create()
                 .withGradleInstallation(new File(System.getProperty('xdl.gradle.home')))
                 .withProjectDir(projectDir.toFile())
-                .withArguments(arguments)
+                .withArguments(['--init-script', CACHE_RETENTION_INIT_SCRIPT.absolutePath] + arguments.toList())
                 .forwardOutput()
     }
 
