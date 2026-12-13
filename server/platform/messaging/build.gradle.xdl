@@ -1,12 +1,17 @@
 javaLibrary {
   dependencies {
     api [
-      "org.apache.kafka:kafka-clients:3.9.0",
+      "org.apache.kafka:kafka-clients:3.9.2",
     ]
     implementation [
-      "com.fasterxml.jackson.core:jackson-databind:2.18.2",
+      "com.fasterxml.jackson.core:jackson-databind:2.23.1",
       { project ":shared:util" },
       { project ":shared:logging" },
+    ]
+    // kafka-clients brings vulnerable versions of these compression libraries. These newer versions replace them.
+    runtimeOnly [
+      "org.xerial.snappy:snappy-java:1.1.10.12",
+      "at.yawk.lz4:lz4-java:1.16.0",
     ]
   }
   checkstyle {}

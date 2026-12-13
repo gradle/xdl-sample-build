@@ -3,7 +3,7 @@ kotlinJvmApplication {
   jvmArguments ["-Xmx512m", "-Dacme.env=dev"]
   dependencies {
     implementation [
-      "io.ktor:ktor-server-netty:3.0.3",
+      "io.ktor:ktor-server-netty:3.6.2",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1",
       { project ":shared:model" },
       { project ":shared:api-contract" },
@@ -12,7 +12,7 @@ kotlinJvmApplication {
       { project ":shared:logging" },
     ]
     runtimeOnly [
-      "ch.qos.logback:logback-classic:1.5.16",
+      "ch.qos.logback:logback-classic:1.5.38",
     ]
   }
   testing {
