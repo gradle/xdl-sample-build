@@ -2,6 +2,7 @@ package local.kmp
 
 import local.common.AbstractEcosystemTest
 
+import static org.gradle.testkit.runner.TaskOutcome.SKIPPED
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
@@ -142,5 +143,25 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
         then:
         nodeDeps.output.contains("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
         nativeDeps.output.contains("com.squareup.okio:okio:3.9.1")
+    }
+
+    def "jvmRun of a library is disabled"() {
+        given:
+        writeSettings(["lib"])
+        file("lib/build.gradle.xdl", '''
+            kotlinLibrary {
+              targets {
+                jvm {
+                  jdkVersion 17
+                }
+              }
+            }
+            ''')
+
+        when:
+        def result = succeeds(":lib:jvmRun")
+
+        then:
+        result.task(":lib:jvmRun").outcome == SKIPPED
     }
 }

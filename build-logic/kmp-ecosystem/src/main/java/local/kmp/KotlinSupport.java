@@ -67,17 +67,12 @@ final class KotlinSupport {
     }
 
     /**
-     * Disables the {@code jvmRun} task of {@code project}, when it exists at the call. The Kotlin Gradle plugin (KGP)
-     * registers {@code jvmRun} for every jvm target, also in a library.
-     *
-     * <p>TODO: Disable the {@code jvmRun} task of a library. Today KGP registers it at its {@code FinaliseDsl} stage,
-     * after the evaluation of the build script, which runs the reactions. This function then finds no {@code jvmRun}
-     * task.
+     * Disables the {@code jvmRun} task of {@code project}. The Kotlin Gradle plugin (KGP) registers {@code jvmRun} for
+     * every jvm target, also in a library, at its {@code FinaliseDsl} stage, after the reactions run. The filter on the
+     * name also catches a task that KGP registers after this call.
      */
     static void disableJvmRun(Project project) {
-        if (project.getTasks().getNames().contains("jvmRun")) {
-            project.getTasks().named("jvmRun").configure(task -> task.setEnabled(false));
-        }
+        project.getTasks().named(name -> name.equals("jvmRun")).configureEach(task -> task.setEnabled(false));
     }
 
     /**
