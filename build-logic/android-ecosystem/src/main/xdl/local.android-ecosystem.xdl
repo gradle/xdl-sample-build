@@ -10,6 +10,7 @@ plugin {
     :local.android.HiltReaction,
     :local.android.RoomReaction,
     :local.android.KotlinSerializationReaction,
+    :local.android.AndroidLintReaction,
     :local.common.HasGroupAndVersionReaction,
   ]
 }

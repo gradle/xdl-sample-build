@@ -100,6 +100,9 @@ trait HasLibraryDependencies {
   dependencies: LibraryDependencies?
 }
 
+/// A library of JVM code: a Java or Kotlin library, or a Kotlin Multiplatform library, for its jvm target.
+trait JvmLibraryComponent
+
 /// A component with the dependencies of an application. It has no `api` dependencies, since an application has
 /// no consumers.
 trait HasApplicationDependencies {

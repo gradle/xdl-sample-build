@@ -10,4 +10,5 @@ kotlinLibrary {
   targets {
     jvm { jdkVersion 17 }
   }
+  androidLint {}
 }

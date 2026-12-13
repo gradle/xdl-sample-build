@@ -132,6 +132,13 @@ record Lint {
   checkDependencies: Bool?
 }
 
+/// Android Lint for a library of JVM code, as an opt-in feature. Activating `androidLint {}` applies the Android Lint
+/// plugin, `com.android.lint`. The lint run of an Android project that sets [Lint.checkDependencies] then analyzes
+/// the code of the library, instead of treating it as an external dependency.
+extension AndroidLint for JvmLibraryComponent {
+  androidLint {}
+}
+
 // endregion
 
 // region Desugaring and feature extensions

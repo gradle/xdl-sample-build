@@ -48,6 +48,7 @@ trait HasJavaTargets {
 
 /// A library written in Java and built for one Java version.
 root JavaLibrary with JvmComponent &
+  JvmLibraryComponent &
   HasJavaTarget &
   HasLibraryDependencies &
   HasGroupAndVersion &
@@ -70,6 +71,7 @@ root JavaApplication with JvmComponent &
 /// A library built for several Java versions, with its common code in
 /// `src/common/java`. Gradle builds the code of each version as a feature variant.
 root JvmLibrary with JvmComponent &
+  JvmLibraryComponent &
   HasJavaTargets &
   HasLibraryDependencies &
   HasGroupAndVersion &
