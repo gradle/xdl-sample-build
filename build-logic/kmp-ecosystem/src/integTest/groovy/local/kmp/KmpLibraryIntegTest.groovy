@@ -109,6 +109,9 @@ class KmpLibraryIntegTest extends AbstractEcosystemTest {
 
     def "node and native targets register their tasks and receive their dependencies"() {
         given:
+        // The node target applies the npm resolver of the Kotlin Gradle plugin, which reads the plugins of the root
+        // project. With isolated projects, that read fails the build.
+        isolatedProjects = false
         writeSettings(["lib"])
         file("lib/build.gradle.xdl", '''
             kotlinLibrary {

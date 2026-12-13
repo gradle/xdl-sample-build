@@ -19,6 +19,12 @@ abstract class AbstractEcosystemTest extends Specification {
     @TempDir
     Path projectDir
 
+    /**
+     * Whether the test build runs with isolated projects, which also turn on the configuration cache. A test sets it
+     * to false when the test build applies a plugin that does not support isolated projects.
+     */
+    boolean isolatedProjects = true
+
     /** The ids of the plugins that the settings file of the test build applies. */
     protected List<String> pluginIds() {
         ['local.jvm-ecosystem']
@@ -119,7 +125,8 @@ abstract class AbstractEcosystemTest extends Specification {
         GradleRunner.create()
                 .withGradleInstallation(new File(System.getProperty('xdl.gradle.home')))
                 .withProjectDir(projectDir.toFile())
-                .withArguments(['--init-script', CACHE_RETENTION_INIT_SCRIPT.absolutePath] + arguments.toList())
+                .withArguments(['-Dorg.gradle.isolated-projects=' + isolatedProjects,
+                                '--init-script', CACHE_RETENTION_INIT_SCRIPT.absolutePath] + arguments.toList())
                 .forwardOutput()
     }
 
