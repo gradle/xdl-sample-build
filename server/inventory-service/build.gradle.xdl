@@ -2,13 +2,13 @@ javaApplication {
   mainClass "com.acme.store.inventory.InventoryServer"
   dependencies {
     implementation [
-      "com.fasterxml.jackson.core:jackson-databind:2.18.2",
+      "com.fasterxml.jackson.core:jackson-databind:2.23.1",
       { project ":shared:model" },
       { project ":server:platform:messaging" },
       { project ":shared:logging" },
     ]
     runtimeOnly [
-      "ch.qos.logback:logback-classic:1.5.16",
+      "ch.qos.logback:logback-classic:1.5.38",
     ]
   }
 }
