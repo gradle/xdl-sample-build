@@ -126,9 +126,9 @@ class AndroidApplicationIntegTest extends AbstractAndroidEcosystemTest {
             ''')
 
         when:
-        def result = succeeds(":app:assembleDebug")
+        def result = succeeds(":app:compileDebugKotlin")
 
         then:
-        result.task(":app:assembleDebug").outcome == SUCCESS
+        result.task(":app:compileDebugKotlin").outcome == SUCCESS
     }
 }

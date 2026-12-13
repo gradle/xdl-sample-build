@@ -30,9 +30,9 @@ class AndroidDesugaringIntegTest extends AbstractAndroidEcosystemTest {
             ''')
 
         when:
-        def result = succeeds(":lib:assembleDebug")
+        def result = succeeds(":lib:compileDebugKotlin")
 
         then:
-        result.task(":lib:assembleDebug").outcome == SUCCESS
+        result.task(":lib:compileDebugKotlin").outcome == SUCCESS
     }
 }

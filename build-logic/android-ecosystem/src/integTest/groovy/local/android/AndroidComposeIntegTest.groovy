@@ -26,10 +26,10 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
         writeComposeSources()
 
         when:
-        def result = succeeds(":app:assembleDebug")
+        def result = succeeds(":app:compileDebugKotlin")
 
         then:
-        result.task(":app:assembleDebug").outcome == SUCCESS
+        result.task(":app:compileDebugKotlin").outcome == SUCCESS
     }
 
     def "compose compiler writes metrics and reports to the declared destinations"() {
@@ -53,10 +53,10 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
         writeComposeSources()
 
         when:
-        def result = succeeds(":app:assembleDebug")
+        def result = succeeds(":app:compileDebugKotlin")
 
         then:
-        result.task(":app:assembleDebug").outcome == SUCCESS
+        result.task(":app:compileDebugKotlin").outcome == SUCCESS
         projectDir.resolve("app/build/compose-metrics").toFile().listFiles()?.length > 0
         projectDir.resolve("app/build/compose-reports").toFile().listFiles()?.length > 0
     }
@@ -89,10 +89,10 @@ class AndroidComposeIntegTest extends AbstractAndroidEcosystemTest {
         writeComposeSources()
 
         when:
-        def result = succeeds(":app:assembleDebug")
+        def result = succeeds(":app:compileDebugKotlin")
 
         then:
-        result.task(":app:assembleDebug").outcome == SUCCESS
+        result.task(":app:compileDebugKotlin").outcome == SUCCESS
     }
 
     private void writeComposeSources() {

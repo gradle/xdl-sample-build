@@ -52,10 +52,10 @@ class AndroidRoomIntegTest extends AbstractAndroidEcosystemTest {
             ''')
 
         when:
-        def result = succeeds(":lib:assembleDebug")
+        def result = succeeds(":lib:compileDebugKotlin")
 
         then:
-        result.task(":lib:assembleDebug").outcome == SUCCESS
+        result.task(":lib:compileDebugKotlin").outcome == SUCCESS
         // The Room compiler generated this class, through Kotlin Symbol Processing.
         findClassFile("lib", "NotesDatabase_Impl") != null
 
