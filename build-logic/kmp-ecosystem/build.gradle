@@ -2,6 +2,7 @@ plugins {
     id 'java-gradle-plugin'
     id 'xdl-gradle-plugin'
     id 'groovy' // compiles the Spock specifications of the tests
+    id 'maven-publish'
 }
 
 repositories {
@@ -22,12 +23,37 @@ testing.suites.named('test', JvmTestSuite) {
     useSpock()
 }
 
+// The Maven repository from which the builds that the integration tests run resolve the plugins under test and
+// `:common`.
+def testRepository = layout.settingsDirectory.dir('build/test-repo')
+
+publishing {
+    repositories {
+        maven {
+            name = 'test'
+            url = uri(testRepository)
+        }
+    }
+}
+
 tasks.named('test') {
+    // Some tests also apply the plugin of `:jvm-ecosystem`, so the tests use the publications of all the modules.
+    dependsOn(
+        ':common:publishAllPublicationsToTestRepository',
+        ':jvm-ecosystem:publishAllPublicationsToTestRepository',
+        ':kmp-ecosystem:publishAllPublicationsToTestRepository',
+        ':android-ecosystem:publishAllPublicationsToTestRepository'
+    )
+    // The `maven-metadata.xml` files hold the time of the last publication, so they change with each publication.
+    inputs.files(testRepository.asFileTree.matching { exclude '**/maven-metadata.xml*' })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName('testRepository')
+    // Those builds resolve the plugins under test from the test repository, in this version.
+    systemProperty 'xdl.plugin.repo.dir', testRepository.asFile.absolutePath
+    systemProperty 'xdl.plugin.version', version.toString()
     // The builds that the integration tests run use the Gradle distribution that runs this build, since that
     // distribution reads `.gradle.xdl` scripts.
     systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
-    // Those builds include `build-logic`, the build of this project, to build the plugin under test from its sources.
-    systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
     // The test builds of the three modules share one TestKit Gradle user home, in the Gradle user home of this build,
     // which CI caches. TestKit's default, under `build/`, starts empty on CI.
     systemProperty 'org.gradle.testkit.dir', new File(gradle.gradleUserHomeDir, 'xdl-sample-build-testkit').absolutePath

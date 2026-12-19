@@ -5,8 +5,8 @@ import local.common.AbstractEcosystemTest
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * The build of a {@code javaLibrary} from end to end. It checks the resolution of the plugin from the included
- * plugin build, the evaluation of the {@code .gradle.xdl} scripts and the run of {@link JavaLibraryReaction}.
+ * The build of a {@code javaLibrary} from end to end. It checks the resolution of the plugin from the test
+ * repository, the evaluation of the {@code .gradle.xdl} scripts and the run of {@link JavaLibraryReaction}.
  */
 class SmokeIntegTest extends AbstractEcosystemTest {
 

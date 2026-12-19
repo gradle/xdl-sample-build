@@ -3,9 +3,9 @@ package local.android
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 
 /**
- * The build of a minimal Android library on the XDL-enabled distribution, with the plugin under test from an included
- * build. The built-in Kotlin of the Android Gradle Plugin compiles its Kotlin source, with no {@code kotlin-android}
- * plugin.
+ * The build of a minimal Android library on the XDL-enabled distribution, with the plugin under test from the test
+ * repository. The built-in Kotlin of the Android Gradle Plugin compiles its Kotlin source, with no
+ * {@code kotlin-android} plugin.
  */
 class AndroidSmokeIntegTest extends AbstractAndroidEcosystemTest {
 
