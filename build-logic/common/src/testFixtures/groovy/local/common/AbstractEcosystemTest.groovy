@@ -10,10 +10,10 @@ import java.nio.file.Path
 
 /**
  * The base class of the integration tests of the ecosystem plugins. A test writes a build configured in XDL, the test
- * build, into {@code projectDir}. The test build resolves the plugins under test from the Maven repository in the
- * directory that the system property {@code xdl.plugin.repo.dir} names, in the version that the system property
- * {@code xdl.plugin.version} names. TestKit runs it with the Gradle installation that the system property
- * {@code xdl.gradle.home} names.
+ * build, into {@code projectDir}. The test build resolves the plugins under test from the Maven repositories in the
+ * directories that the system property {@code xdl.plugin.repo.dirs} names, separated by the path separator, in the
+ * version that the system property {@code xdl.plugin.version} names. TestKit runs it with the Gradle installation that
+ * the system property {@code xdl.gradle.home} names.
  */
 abstract class AbstractEcosystemTest extends Specification {
 
@@ -42,7 +42,7 @@ abstract class AbstractEcosystemTest extends Specification {
 
     /**
      * The repositories of {@code pluginManagement} in the test build, in the form of {@link #repositoryNotations},
-     * after the repository of the plugins under test. Gradle resolves the external dependencies of the plugins under
+     * after the repositories of the plugins under test. Gradle resolves the external dependencies of the plugins under
      * test from them. The default is the Gradle Plugin Portal.
      */
     protected List<String> pluginRepositoryNotations() {
@@ -58,7 +58,7 @@ abstract class AbstractEcosystemTest extends Specification {
         def sb = new StringBuilder()
         sb << 'settings {\n'
         sb << '  pluginManagement {\n'
-        sb << "    repositories [${([pluginRepositoryNotation()] + pluginRepositoryNotations()).join(', ')}]\n"
+        sb << "    repositories [${(pluginUnderTestRepositoryNotations() + pluginRepositoryNotations()).join(', ')}]\n"
         sb << '  }\n'
         def version = pluginVersion()
         sb << "  plugins [${pluginIds().collect { "{ id \"$it\" version \"$version\" }" }.join(', ')}]\n"
@@ -129,9 +129,9 @@ abstract class AbstractEcosystemTest extends Specification {
                 .forwardOutput()
     }
 
-    /** The Maven repository of the plugins under test, as a URL in quotes. */
-    private static String pluginRepositoryNotation() {
-        "\"${new File(System.getProperty('xdl.plugin.repo.dir')).toURI()}\""
+    /** The Maven repositories of the plugins under test, each as a URL in quotes. */
+    private static List<String> pluginUnderTestRepositoryNotations() {
+        System.getProperty('xdl.plugin.repo.dirs').split(File.pathSeparator).collect { "\"${new File(it).toURI()}\"" }
     }
 
     private static String pluginVersion() {

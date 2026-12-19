@@ -1,4 +1,17 @@
 settings {
+  pluginManagement {
+    includedBuilds ["xdl-extensions"]
+  }
+  plugins [
+    { id "declarative-plugins" },
+    { id "local.build-logic" },
+  ]
+  dependencyResolutionManagement {
+    repositories [
+      :mavenCentral,
+      "https://dl.google.com/dl/android/maven2/",
+    ]
+  }
   rootProject { name "build-logic" }
   include ["common", "jvm-ecosystem", "kmp-ecosystem", "android-ecosystem"]
 }

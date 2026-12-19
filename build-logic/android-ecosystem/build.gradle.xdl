@@ -1,0 +1,33 @@
+declarativePlugins {
+  dependencies {
+    // The schema imports `local.common`, the schema of `:common`. The reactions use the facades and the helpers of
+    // `:common`, and the plugin descriptor binds its `HasGroupAndVersionReaction`.
+    api [
+      { project ":common" },
+    ]
+    implementation [
+      // The reactions apply the plugins of the Android Gradle Plugin (AGP), and configure their extensions.
+      "com.android.tools.build:gradle:9.5.3",
+      // The extension reactions apply the Gradle plugins of these Kotlin compiler plugins.
+      "org.jetbrains.kotlin:kotlin-serialization:2.4.21",
+      "org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.21",
+      // The extension reactions of Hilt and Room apply these plugins. Hilt and Room run their compilers with Kotlin
+      // Symbol Processing (KSP).
+      "com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15",
+      "com.google.dagger:hilt-android-gradle-plugin:2.61",
+      "androidx.room:room-gradle-plugin:2.8.5",
+    ]
+  }
+  acmeBuildLogicPlugins {
+    dependencies {
+      // The base class of the tests.
+      testImplementation [
+        { testFixtures ":common" },
+      ]
+      // `AndroidLintIntegTest` also applies the plugin of `:kmp-ecosystem`.
+      testBuildPlugins [
+        { project ":kmp-ecosystem" },
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+declarativePlugins {
+  dependencies {
+    // The code generator reads the schema packed in the jar of `:common`, which `jvm-ecosystem.xdls` imports. The
+    // reactions use the classes of `:common`, and the plugin descriptor binds its trait reactions.
+    api [
+      { project ":common" },
+    ]
+  }
+  acmeBuildLogicPlugins {
+    dependencies {
+      // The base class of the tests.
+      testImplementation [
+        { testFixtures ":common" },
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+plugin {
+  displayName "Acme Store build logic"
+  description "Extensions of declarativePlugins for the modules of build-logic"
+  // The descriptor cannot declare `declarative-plugins` in its `plugins`: that plugin is not on the dependency
+  // classpath, since only the Gradle distribution ships it. The reactions therefore wait for `java-gradle-plugin`,
+  // which the reaction of `declarativePlugins` applies.
+  reactions [
+    :local.buildlogic.AcmeBuildLogicLibraryReaction,
+    :local.buildlogic.AcmeBuildLogicPluginsReaction,
+  ]
+}

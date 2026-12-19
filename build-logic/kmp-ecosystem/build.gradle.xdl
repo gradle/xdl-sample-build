@@ -1,0 +1,25 @@
+declarativePlugins {
+  dependencies {
+    // The schema of `local.common`, which `kmp-ecosystem.xdls` imports, and its facades, which the facades of this
+    // project extend and return. The reactions also call `JvmSupport` and `PluginSupport`.
+    api [
+      { project ":common" },
+    ]
+    // The reactions apply and configure the Kotlin JVM and the Kotlin Multiplatform plugins.
+    implementation [
+      "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21",
+    ]
+  }
+  acmeBuildLogicPlugins {
+    dependencies {
+      // The base class of the tests.
+      testImplementation [
+        { testFixtures ":common" },
+      ]
+      // `KmpEcosystemMixIntegTest` also applies the plugin of `:jvm-ecosystem`.
+      testBuildPlugins [
+        { project ":jvm-ecosystem" },
+      ]
+    }
+  }
+}
