@@ -4,9 +4,9 @@
 declarativePlugins {
   acmeBuildLogicLibrary {
     dependencies {
-      // Each test suite that uses the fixture adds Spock.
+      // Each test suite that uses the fixture adds JUnit Jupiter, in the version of Gradle's `useJUnitJupiter()`.
       testFixturesCompileOnly [
-        "org.spockframework:spock-core:2.3-groovy-4.0",
+        "org.junit.jupiter:junit-jupiter-api:5.14.4",
       ]
     }
   }

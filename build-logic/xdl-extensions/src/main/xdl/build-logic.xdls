@@ -13,8 +13,8 @@ record TestFixturesDependencyDeclaration {
 /// build. The forms mix freely in a list: `testImplementation ["org.example:lib:1.0", { testFixtures ":base" }]`.
 type TestDependencyDeclaration = DependencyDeclaration | TestFixturesDependencyDeclaration
 
-/// A library of `build-logic`: Java code and an XDL schema that the ecosystem plugins share, with test fixtures in
-/// Groovy. The library publishes to its test repository, since the ecosystem plugins depend on it.
+/// A library of `build-logic`: Java code and an XDL schema that the ecosystem plugins share, with test fixtures. The
+/// library publishes to its test repository, since the ecosystem plugins depend on it.
 extension AcmeBuildLogicLibrary for DeclarativePlugins {
   acmeBuildLogicLibrary {
     /// The dependencies of the library, besides those that `declarativePlugins` declares.
@@ -30,7 +30,7 @@ record AcmeBuildLogicLibraryDependencies {
 }
 
 /// A module of `build-logic` that builds ecosystem plugins, published to its test repository, and tested with
-/// Spock specifications that run test builds with TestKit.
+/// JUnit Jupiter tests that run test builds with TestKit.
 extension AcmeBuildLogicPlugins for DeclarativePlugins {
   acmeBuildLogicPlugins {
     /// The dependencies of the module, besides those that `declarativePlugins` declares.

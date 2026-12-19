@@ -19,7 +19,7 @@ import java.io.File;
 /**
  * Configures a module of {@code build-logic} that builds XDL Gradle plugins, the ecosystem plugins: a
  * {@code declarativePlugins} project that activates {@code acmeBuildLogicPlugins}. The module publishes its plugins to its
- * {@link TestRepository test repository}. Its tests are Spock specifications, and each test writes a test build, which
+ * {@link TestRepository test repository}. Its tests run on JUnit Jupiter, and each test writes a test build, which
  * TestKit runs. The test builds resolve the plugins from the test repositories of:
  * <ul>
  *     <li>this module,</li>
@@ -41,7 +41,6 @@ public class AcmeBuildLogicPluginsReaction implements Reaction<AcmeBuildLogicPlu
     }
 
     private static void configure(AcmeBuildLogicPlugins data, Project project) {
-        project.getPluginManager().apply("groovy"); // compiles the Spock specifications
         TestRepository.configure(project);
 
         NamedDomainObjectProvider<DependencyScopeConfiguration> testBuildPlugins = project.getConfigurations()
@@ -57,7 +56,7 @@ public class AcmeBuildLogicPluginsReaction implements Reaction<AcmeBuildLogicPlu
             dependencies.flatMap(AcmeBuildLogicPluginsDependencies::testImplementation));
 
         project.getExtensions().getByType(TestingExtension.class).getSuites()
-            .named("test", JvmTestSuite.class, JvmTestSuite::useSpock);
+            .named("test", JvmTestSuite.class, JvmTestSuite::useJUnitJupiter);
 
         TestRepositoriesArguments repositories = project.getObjects().newInstance(TestRepositoriesArguments.class);
         repositories.getRepositories().from(

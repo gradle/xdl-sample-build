@@ -8,7 +8,7 @@ import org.gradle.api.xdl.ReactionScope;
 
 /**
  * Configures a library of {@code build-logic}, a {@code declarativePlugins} project that activates
- * {@code acmeBuildLogicLibrary}: its test fixtures in Groovy, and its publication to its test repository.
+ * {@code acmeBuildLogicLibrary}: its test fixtures, and its publication to its test repository.
  * {@code declarativePlugins} publishes the Java component as {@code pluginMaven}.
  */
 public class AcmeBuildLogicLibraryReaction implements Reaction<AcmeBuildLogicLibrary, Project> {
@@ -17,7 +17,6 @@ public class AcmeBuildLogicLibraryReaction implements Reaction<AcmeBuildLogicLib
     public void on(AcmeBuildLogicLibrary data, Project project, ReactionScope scope) {
         // After the reaction of `declarativePlugins`, which applies `java-gradle-plugin`.
         project.getPluginManager().withPlugin("java-gradle-plugin", javaGradlePlugin -> {
-            project.getPluginManager().apply("groovy"); // compiles the test fixtures
             project.getPluginManager().apply("java-test-fixtures");
             TestRepository.configure(project);
 
