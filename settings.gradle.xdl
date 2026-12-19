@@ -1,7 +1,11 @@
 settings {
   pluginManagement {
     includedBuilds ["build-logic"]
-    repositories [:gradlePluginPortal, :mavenCentral, "https://dl.google.com/dl/android/maven2/"]
+    repositories [
+      :gradlePluginPortal,
+      :mavenCentral,
+      "https://dl.google.com/dl/android/maven2/",
+    ]
   }
   plugins [
     { id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0" },
@@ -10,7 +14,10 @@ settings {
     { id "local.android-ecosystem" },
   ]
   dependencyResolutionManagement {
-    repositories [:mavenCentral, "https://dl.google.com/dl/android/maven2/"]
+    repositories [
+      :mavenCentral,
+      "https://dl.google.com/dl/android/maven2/",
+    ]
   }
   rootProject { name "acme-store" }
   include [
