@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -197,15 +198,31 @@ public abstract class AbstractEcosystemTest {
     }
 
     private GradleRunner runner(String... arguments) {
+        var allArguments = new ArrayList<String>();
+        allArguments.add("-Dorg.gradle.isolated-projects=" + isolatedProjects);
+        allArguments.addAll(List.of("--init-script", CACHE_RETENTION_INIT_SCRIPT.getAbsolutePath()));
+        allArguments.addAll(javaInstallationArguments());
+        allArguments.addAll(List.of(arguments));
         return GradleRunner.create()
             .withGradleInstallation(new File(System.getProperty("xdl.gradle.home")))
             .withProjectDir(projectDir.toFile())
-            .withArguments(Stream.concat(
-                Stream.of("-Dorg.gradle.isolated-projects=" + isolatedProjects,
-                    "--init-script", CACHE_RETENTION_INIT_SCRIPT.getAbsolutePath()),
-                Arrays.stream(arguments)
-            ).toList())
+            .withArguments(allArguments)
             .forwardOutput();
+    }
+
+    /**
+     * The Java installations of the test build: the ones that the system property {@code xdl.test.java.installations}
+     * names, separated by commas, and the JVM that runs it. The test build neither detects nor downloads any other.
+     */
+    private static List<String> javaInstallationArguments() {
+        var installationArguments = new ArrayList<String>();
+        installationArguments.add("-Dorg.gradle.java.installations.auto-detect=false");
+        installationArguments.add("-Dorg.gradle.java.installations.auto-download=false");
+        String installations = System.getProperty("xdl.test.java.installations", "");
+        if (!installations.isEmpty()) {
+            installationArguments.add("-Dorg.gradle.java.installations.paths=" + installations);
+        }
+        return installationArguments;
     }
 
     /** The Maven repositories of the plugins under test, each as a URL in quotes. */

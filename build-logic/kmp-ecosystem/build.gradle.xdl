@@ -11,6 +11,8 @@ declarativePlugins {
     ]
   }
   acmeBuildLogicPlugins {
+    // The test builds of `javaLibrary` and `kotlinJvm*` compile for Java 17, the version of the settings default.
+    testJavaVersions [17]
     dependencies {
       // The base class of the tests.
       testImplementation [

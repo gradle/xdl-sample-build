@@ -29,13 +29,21 @@ published.
 ## Requirements
 
 - The Gradle wrapper of this repository, which runs a Gradle distribution that ships XDL.
-- JDK 17 and JDK 21, because Gradle builds the projects for several Java versions with both.
+- Java 8 or later, to start the wrapper. Gradle downloads the JDKs that the build needs and that are not installed.
 - An Android SDK with platform 36. The Android Gradle Plugin finds it through `ANDROID_HOME` or `local.properties`.
 
 ## Building
 
+To build all the projects:
+
 ```
 ./gradlew build
+```
+
+To test the ecosystem plugins:
+
+```
+./gradlew :build-logic:check
 ```
 
 ## License

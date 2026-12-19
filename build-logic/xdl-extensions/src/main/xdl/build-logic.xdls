@@ -35,6 +35,9 @@ extension AcmeBuildLogicPlugins for DeclarativePlugins {
   acmeBuildLogicPlugins {
     /// The dependencies of the module, besides those that `declarativePlugins` declares.
     dependencies: AcmeBuildLogicPluginsDependencies?
+    /// The Java versions of the toolchains that the test builds use. The test task resolves these toolchains, and
+    /// downloads a missing one, and the test builds find their installations there and nowhere else.
+    testJavaVersions: [Int]?
   }
 }
 
@@ -45,4 +48,10 @@ record AcmeBuildLogicPluginsDependencies {
   testImplementation: [TestDependencyDeclaration]?
   /// The projects whose plugins the test builds also apply, besides the plugins of this module.
   testBuildPlugins: [DependencyDeclaration]?
+}
+
+/// The root project of `build-logic`. Its `check` runs the `check` of each module, so that the build that includes
+/// `build-logic` can run them all with `:build-logic:check`.
+root AcmeRoot {
+  acmeRoot {}
 }

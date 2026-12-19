@@ -47,7 +47,7 @@ jobs:
         run: ./gradlew --continue --stacktrace build
 
       - name: Check the ecosystem plugins
-        run: ./gradlew --continue --stacktrace -p build-logic check
+        run: ./gradlew --continue --stacktrace :build-logic:check
 
       - name: Upload test reports on failure
         if: failure()

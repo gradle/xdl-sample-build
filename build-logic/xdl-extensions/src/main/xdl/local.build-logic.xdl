@@ -7,5 +7,6 @@ plugin {
   reactions [
     :local.buildlogic.AcmeBuildLogicLibraryReaction,
     :local.buildlogic.AcmeBuildLogicPluginsReaction,
+    :local.buildlogic.AcmeRootReaction,
   ]
 }

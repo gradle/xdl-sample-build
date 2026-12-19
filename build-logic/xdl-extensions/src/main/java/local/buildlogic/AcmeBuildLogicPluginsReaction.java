@@ -12,9 +12,12 @@ import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.api.xdl.Reaction;
 import org.gradle.api.xdl.ReactionScope;
+import org.gradle.jvm.toolchain.JavaLanguageVersion;
+import org.gradle.jvm.toolchain.JavaToolchainService;
 import org.gradle.testing.base.TestingExtension;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * Configures a module of {@code build-logic} that builds XDL Gradle plugins, the ecosystem plugins: a
@@ -64,9 +67,16 @@ public class AcmeBuildLogicPluginsReaction implements Reaction<AcmeBuildLogicPlu
             testRepositoriesOfProjectDependencies(project)
         );
 
+        JavaToolchainService toolchains = project.getExtensions().getByType(JavaToolchainService.class);
+        TestJavaInstallationsArguments installations = project.getObjects().newInstance(TestJavaInstallationsArguments.class);
+        for (int version : data.testJavaVersions().getOrElse(List.of())) {
+            installations.getLaunchers().add(toolchains.launcherFor(spec -> spec.getLanguageVersion().set(JavaLanguageVersion.of(version))));
+        }
+
         Gradle gradle = project.getGradle();
         project.getTasks().named("test", Test.class, test -> {
             test.getJvmArgumentProviders().add(repositories);
+            test.getJvmArgumentProviders().add(installations);
             test.systemProperty("xdl.plugin.version", project.getVersion().toString());
             // TestKit runs the test builds with the distribution that runs this build, since their `.gradle.xdl`
             // scripts require a Gradle distribution with XDL.

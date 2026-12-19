@@ -7,6 +7,8 @@ declarativePlugins {
     ]
   }
   acmeBuildLogicPlugins {
+    // The test builds compile for Java 17, the version of the settings default, and for Java 21 targets.
+    testJavaVersions [17, 21]
     dependencies {
       // The base class of the tests.
       testImplementation [
