@@ -1,7 +1,7 @@
 plugins {
     id 'java-gradle-plugin'
     id 'xdl-gradle-plugin'
-    id 'groovy' // compiles the Spock specifications of `integTest`
+    id 'groovy' // compiles the Spock specifications of the tests
 }
 
 repositories {
@@ -14,33 +14,21 @@ dependencies {
     api project(':common')
     // The reactions apply and configure the Kotlin JVM and the Kotlin Multiplatform plugins.
     implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
+    // The base class of the tests.
+    testImplementation testFixtures(project(':common'))
 }
 
-testing {
-    suites {
-        integTest(JvmTestSuite) {
-            useSpock()
-            dependencies {
-                implementation gradleTestKit()
-                implementation testFixtures(project(':common'))
-            }
-            targets.all {
-                testTask.configure {
-                    // The builds that the integration tests run use the Gradle distribution that runs this build,
-                    // since that distribution reads `.gradle.xdl` scripts.
-                    systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
-                    // Those builds include `build-logic`, the build of this project, to build the plugin under test
-                    // from its sources.
-                    systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
-                    // The test builds of the three modules share one TestKit Gradle user home, in the Gradle user
-                    // home of this build, which CI caches. TestKit's default, under `build/`, starts empty on CI.
-                    systemProperty 'org.gradle.testkit.dir', new File(gradle.gradleUserHomeDir, 'xdl-sample-build-testkit').absolutePath
-                }
-            }
-        }
-    }
+testing.suites.named('test', JvmTestSuite) {
+    useSpock()
 }
 
-tasks.named('check') {
-    dependsOn(testing.suites.integTest)
+tasks.named('test') {
+    // The builds that the integration tests run use the Gradle distribution that runs this build, since that
+    // distribution reads `.gradle.xdl` scripts.
+    systemProperty 'xdl.gradle.home', gradle.gradleHomeDir.absolutePath
+    // Those builds include `build-logic`, the build of this project, to build the plugin under test from its sources.
+    systemProperty 'xdl.plugin.build.dir', rootDir.absolutePath
+    // The test builds of the three modules share one TestKit Gradle user home, in the Gradle user home of this build,
+    // which CI caches. TestKit's default, under `build/`, starts empty on CI.
+    systemProperty 'org.gradle.testkit.dir', new File(gradle.gradleUserHomeDir, 'xdl-sample-build-testkit').absolutePath
 }
