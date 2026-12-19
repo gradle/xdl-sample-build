@@ -1,0 +1,2 @@
+// The modules of build-logic. Its `check` runs theirs.
+acmeRoot {}

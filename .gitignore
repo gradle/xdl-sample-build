@@ -1,6 +1,5 @@
 .gradle
 build/
 local.properties
-.claude
 *.cast
 .idea

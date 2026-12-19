@@ -163,7 +163,10 @@ root KotlinJvmApplication with HasJavaTarget &
 
 /// A Kotlin Multiplatform library. The build compiles its common code, in `src/commonMain/kotlin`, for each target
 /// that it declares.
-root KotlinLibrary with JvmLibraryComponent & HasKotlinLanguageVersion & HasGroupAndVersion & Defaults {
+root KotlinLibrary with JvmLibraryComponent &
+  HasKotlinLanguageVersion &
+  HasGroupAndVersion &
+  Defaults {
   kotlinLibrary {
     /// The dependencies of the common code, the `commonMain` source set, which every target has too. Declare the
     /// dependencies of one target only in the block of that target.

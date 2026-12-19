@@ -1,4 +1,23 @@
 settings {
+  pluginManagement {
+    includedBuilds ["xdl-extensions"]
+  }
+  plugins [
+    { id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0" },
+    { id "declarative-plugins" },
+    { id "local.build-logic" },
+  ]
+  dependencyResolutionManagement {
+    repositories [
+      :mavenCentral,
+      "https://dl.google.com/dl/android/maven2/",
+    ]
+  }
   rootProject { name "build-logic" }
-  include ["common", "jvm-ecosystem", "kmp-ecosystem", "android-ecosystem"]
+  include [
+    "common",
+    "jvm-ecosystem",
+    "kmp-ecosystem",
+    "android-ecosystem",
+  ]
 }

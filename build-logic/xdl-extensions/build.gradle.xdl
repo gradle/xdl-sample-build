@@ -1,0 +1,11 @@
+// The XDL extensions of `declarativePlugins` that the modules of `build-logic` use.
+declarativePlugins {
+  dependencies {
+    // The schemas that `build-logic.xdls` imports, of `DeclarativePlugins` and `DependencyDeclaration`, and their
+    // facades. Its version is the Gradle version of the wrapper. A build that applies this plugin resolves the copy
+    // of its Gradle distribution.
+    api [
+      "org.gradle:gradle-xdl-plugin-development:9.10.0-milestone-2",
+    ]
+  }
+}

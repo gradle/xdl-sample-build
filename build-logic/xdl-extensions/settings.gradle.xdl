@@ -1,0 +1,10 @@
+settings {
+  plugins [
+    { id "declarative-plugins" },
+  ]
+  dependencyResolutionManagement {
+    // Serves the published library of the built-in plugin-development ecosystem, which `build.gradle.xdl` declares.
+    repositories ["https://repo.gradle.org/gradle/libs-releases"]
+  }
+  rootProject { name "xdl-extensions" }
+}
